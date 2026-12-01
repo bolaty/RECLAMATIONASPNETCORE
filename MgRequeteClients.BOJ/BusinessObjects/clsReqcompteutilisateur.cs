@@ -29,10 +29,28 @@ namespace MgRequeteClients.BOJ.BusinessObjects
         private string _CU_NOMBRECONNECTION = "";
         private string _CU_CLESESSION = "";
         private string _TYPEOPERATION = "";
+
+        private string _NA_CODETYPEUTILISATEUR = "";
+        private string _NA_LIBELLETYPEUTILISATEUR = "";
+        private string _NA_ACTIF = "";
         #endregion
 
         #region ACCESSEURS
-
+        public string NA_CODETYPEUTILISATEUR
+        {
+            get { return _NA_CODETYPEUTILISATEUR; }
+            set { _NA_CODETYPEUTILISATEUR = value; }
+        }
+        public string NA_LIBELLETYPEUTILISATEUR
+        {
+            get { return _NA_LIBELLETYPEUTILISATEUR; }
+            set { _NA_LIBELLETYPEUTILISATEUR = value; }
+        }
+        public string NA_ACTIF
+        {
+            get { return _NA_ACTIF; }
+            set { _NA_ACTIF = value; }
+        }
         public string CU_CODECOMPTEUTULISATEUR
         {
             get { return _CU_CODECOMPTEUTULISATEUR; }
@@ -176,6 +194,10 @@ namespace MgRequeteClients.BOJ.BusinessObjects
             this.CU_NOMBRECONNECTION = clsReqcompteutilisateur.CU_NOMBRECONNECTION;
             this.CU_CLESESSION = clsReqcompteutilisateur.CU_CLESESSION;
             this.TYPEOPERATION = clsReqcompteutilisateur.TYPEOPERATION;
+
+            this.NA_CODETYPEUTILISATEUR = clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR;
+            this.NA_LIBELLETYPEUTILISATEUR = clsReqcompteutilisateur.NA_LIBELLETYPEUTILISATEUR;
+            this.NA_ACTIF = clsReqcompteutilisateur.NA_ACTIF;
         }
 
         #endregion

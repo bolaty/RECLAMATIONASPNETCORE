@@ -1,3 +1,7 @@
+
+Prérequis :
+.NET SDK installé : https://dotnet.microsoft.com/download
+
 Objectif
 Créer cette solution MG_ZenithWebServeur.Core :
 

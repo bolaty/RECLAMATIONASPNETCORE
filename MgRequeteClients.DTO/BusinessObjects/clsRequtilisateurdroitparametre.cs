@@ -20,7 +20,12 @@ namespace MgRequeteClients.DTO.BusinessObjects
         private string _SL_RESULTAT = "";
         private string _SL_MESSAGE = "";
         private string _SL_CODEMESSAGE = "";
-
+        private string _TYPEOPERATION = "";
+        public string TYPEOPERATION
+        {
+            get { return _TYPEOPERATION; }
+            set { _TYPEOPERATION = value; }
+        }
         #endregion
 
         #region ACCESSEURS
@@ -98,6 +103,7 @@ namespace MgRequeteClients.DTO.BusinessObjects
 
             this.clsResultat = clsRequtilisateurdroitparametre.clsResultat;
             this.clsObjetEnvoi = clsRequtilisateurdroitparametre.clsObjetEnvoi;
+            this.TYPEOPERATION = clsRequtilisateurdroitparametre.TYPEOPERATION;
         }
 
         #endregion

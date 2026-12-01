@@ -516,7 +516,7 @@ namespace MgRequeteClients.DAL.Classes
                     vapNomParametre = new string[] { "@CODECRYPTAGE" };
                     vapValeurParametre = new object[] { clsDonnee.vogCleCryptage };
                     break;
-                case 2:
+                case 1:
                     this.vapCritere = "WHERE CU_CODECOMPTEUTULISATEUR=@CU_CODECOMPTEUTULISATEUR";
                     vapNomParametre = new string[] { "@CODECRYPTAGE", "@CU_CODECOMPTEUTULISATEUR" };
                     vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0] };

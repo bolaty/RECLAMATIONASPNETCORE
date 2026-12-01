@@ -769,22 +769,68 @@ namespace MgRequeteClients.DAL.Classes
 		///<param name=clsDonnee>Classe d'acces aux donnees</param>
 		///<param name=clsReqrequete>clsReqrequete</param>
 		///<author>Home Technology</author>
-		public void pvgTestsuroperateurDroit(clsDonnee clsDonnee, string CU_CODECOMPTEUTULISATEUR)
-        {
+		//public void pvgTestsuroperateurDroit(clsDonnee clsDonnee, string CU_CODECOMPTEUTULISATEUR)
+  //      {
           
+  //          SqlParameter vppParamCU_CODECOMPTEUTULISATEUR = new SqlParameter("@CU_CODECOMPTEUTULISATEUR", SqlDbType.VarChar, 1000);
+  //          vppParamCU_CODECOMPTEUTULISATEUR.Value = CU_CODECOMPTEUTULISATEUR;
+
+  //          //Préparation de la commande
+  //          this.vapRequete = "EXECUTE PS_REQINFOSSTATUTUTILISATEURADMIN   @CU_CODECOMPTEUTULISATEUR ";
+  //          SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+
+  //          //Ajout des paramètre à la commande
+      
+  //          vppSqlCmd.Parameters.Add(vppParamCU_CODECOMPTEUTULISATEUR);
+          
+  //          //Ouverture de la connection et exécution de la commande
+  //          clsDonnee.pvgMiseAJourBaseDeDonnees(vppSqlCmd, vapNomParametre, vapValeurParametre);
+  //      }
+
+        /// <summary>
+        /// Cette fonction permet d'exécuter une requête DML d'insertion dans la base de données et de récupérer le résultat
+        /// </summary>
+        /// <param name="clsDonnee">Classe d'accès aux données</param>
+        /// <param name="CU_CODECOMPTEUTULISATEUR">Code utilisateur</param>
+        /// <returns>Résultat retourné par la procédure stockée</returns>
+        public string pvgTestsuroperateurDroit(clsDonnee clsDonnee, string CU_CODECOMPTEUTULISATEUR,string TYPEOPERATION)
+        {
+            string resultat = "";
+
             SqlParameter vppParamCU_CODECOMPTEUTULISATEUR = new SqlParameter("@CU_CODECOMPTEUTULISATEUR", SqlDbType.VarChar, 1000);
             vppParamCU_CODECOMPTEUTULISATEUR.Value = CU_CODECOMPTEUTULISATEUR;
 
-            //Préparation de la commande
-            this.vapRequete = "EXECUTE PS_REQINFOSSTATUTUTILISATEURADMIN   @CU_CODECOMPTEUTULISATEUR ";
+            // Préparation de la commande
+            this.vapRequete = "EXECUTE PS_REQINFOSSTATUTUTILISATEURADMIN @CU_CODECOMPTEUTULISATEUR";
             SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
 
-            //Ajout des paramètre à la commande
-      
+            // Ajout des paramètres à la commande
             vppSqlCmd.Parameters.Add(vppParamCU_CODECOMPTEUTULISATEUR);
-          
-            //Ouverture de la connection et exécution de la commande
-            clsDonnee.pvgMiseAJourBaseDeDonnees(vppSqlCmd, vapNomParametre, vapValeurParametre);
+
+            // Exécution et récupération du résultat
+            using (SqlDataReader reader = vppSqlCmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    resultat = reader["RESULTAT"].ToString();
+                }
+            }
+
+            // Si le résultat est "O", on exécute les deux DELETE
+            if (resultat == "O" && TYPEOPERATION == "01")
+            {
+                // Suppression dans REQSMSOUT
+                this.vapRequete = $"DELETE FROM REQSMSOUT WHERE CU_CODECOMPTEUTULISATEUR = '{CU_CODECOMPTEUTULISATEUR}'";
+                SqlCommand deleteCmd1 = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+                clsDonnee.pvgMiseAJourBaseDeDonnees(deleteCmd1, vapNomParametre, vapValeurParametre);
+                //REQUTILISATEURDROIT
+                // Suppression dans REQCOMPTEUTILISATEUR
+                this.vapRequete = $"DELETE FROM REQCOMPTEUTILISATEUR WHERE CU_CODECOMPTEUTULISATEUR = '{CU_CODECOMPTEUTULISATEUR}'";
+                SqlCommand deleteCmd2 = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+                clsDonnee.pvgMiseAJourBaseDeDonnees(deleteCmd2, vapNomParametre, vapValeurParametre);
+            }
+
+            return resultat;
         }
 
 

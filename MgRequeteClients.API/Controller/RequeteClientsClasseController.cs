@@ -1,8 +1,11 @@
-﻿using System.Security.Cryptography.Xml;
+﻿//using System.Security.Cryptography.Xml;
+using System.Data;
+using System.Linq;
 using MgRequeteClients.API.Service;
 using MgRequeteClients.DTO.BusinessObjects;
 using Microsoft.AspNetCore.Mvc;
-
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace MgRequeteClients.API.Controller
@@ -28,6 +31,8 @@ namespace MgRequeteClients.API.Controller
             public List<T> Objets { get; set; }
         }
 
+        public string PP_CODEPARAMETRE { get; set; }
+
 
         [HttpPost("pvgMajUtilisateurs")]
         public ActionResult<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> MajUtilisateurs([FromBody] UtilisateurWrapper input )
@@ -42,7 +47,10 @@ namespace MgRequeteClients.API.Controller
                 _logger.LogInformation("Endpoint appelé");
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajUtilisateurs(input.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajUtilisateursResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -50,8 +58,48 @@ namespace MgRequeteClients.API.Controller
             }
         }
 
-        
+        [HttpPost("pvgChargerDansDataSetNature")]
+        public ActionResult<List<clsReqcompteutilisateur>> pvgChargerDansDataSetNature([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
 
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgChargerDansDataSetNature(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgChargerDansDataSetNatureResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgChargerDansDataSetNature");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+        [HttpPost("pvgDeSACTIVATION")]
+        public ActionResult<List<clsReqcompteutilisateur>> DeSACTIVATION([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgDeSACTIVATION(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgDeSACTIVATIONResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgDeSACTIVATION");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
         [HttpPost("pvgListeUtilisateurs")]
         public ActionResult<List<clsReqcompteutilisateur>> ListeUtilisateurs([FromBody] ObjetsEnvoiListeWrapper data)
         {
@@ -62,7 +110,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurs(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateursResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -70,8 +121,28 @@ namespace MgRequeteClients.API.Controller
                 return StatusCode(500, $"Erreur serveur : {ex.Message}");
             }
         }
+        
+        [HttpPost("pvgListeUtilisateursDesactive")]
+        public ActionResult<List<clsReqcompteutilisateur>> pvgListeUtilisateursDesactive([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
 
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgListeUtilisateursDesactive(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateursDesactiveResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgListeUtilisateursDesactive");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
         [HttpPost("pvgListeUtilisateursRecherche")]
         public ActionResult<List<clsReqcompteutilisateur>> ListeUtilisateursRecherche([FromBody] ObjetsEnvoiListeWrapper data)
         {
@@ -82,7 +153,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateursRecherche(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateursRechercheResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -101,11 +175,125 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateursRechercheParAgence(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateursRechercheParAgenceResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erreur dans pvgListeUtilisateursRechercheParAgence");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+        
+        [HttpPost("pvgReqtyperequeteCombo")]
+        public ActionResult<List<clsReqtyperequete>> ReqtyperequeteCombo([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgReqtyperequeteCombo(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgReqtyperequeteComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgReqtyperequeteCombo");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+
+        [HttpPost("pvgReqmodecollecteCombo")]
+        public ActionResult<List<clsReqtyperequete>> ReqmodecollecteCombo([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgReqmodecollecteCombo(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgReqmodecollecteComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgReqmodecollecteComboCombo");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+
+
+        [HttpPost("pvgReqstatutrecevabiliteCombo")]
+        public ActionResult<List<clsReqstatutrecevabilite>> ReqstatutrecevabiliteCombo([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgReqstatutrecevabiliteCombo(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgReqstatutrecevabiliteComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgReqstatutrecevabiliteCombo");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+
+        [HttpPost("pvgReqniveausatisfactionCombo")]
+        public ActionResult<List<clsReqniveausatisfaction>> ReqniveausatisfactionCombo([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgReqniveausatisfactionCombo(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgReqniveausatisfactionComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgReqniveausatisfactionCombo");
+                return StatusCode(500, $"Erreur serveur : {ex.Message}");
+            }
+        }
+
+        [HttpPost("pvgReqAgenceCombo")]
+        public ActionResult<List<clsAgence>> ListeReqAgenceCombo([FromBody] ObjetsEnvoiListeWrapper data)
+        {
+            if (data == null || data.Objets == null || data.Objets.Count == 0)
+                return BadRequest("Paramètre Objets manquant ou vide.");
+
+            try
+            {
+                var service = new RequeteClientsClasse(_configuration);
+                var result = service.pvgReqAgenceCombo(data.Objets);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgReqAgenceComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur dans pvgReqAgenceCombo");
                 return StatusCode(500, $"Erreur serveur : {ex.Message}");
             }
         }
@@ -120,7 +308,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateursCombo(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateursComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -139,7 +330,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgLogin(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgLoginResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -149,27 +343,26 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgUpdateFirstconnexion")]
-        public ActionResult<List<clsReqcompteutilisateur>> UpdateFirstConnexion(
-        [FromQuery] string TU_CODETYPEUTILISATEUR,
-        [FromQuery] string CU_MOTDEPASSEOLD,
-        [FromQuery] string CU_LOGINOLD,
-        [FromQuery] string CU_MOTDEPASSENEW,
-        [FromQuery] string CU_LOGINNEW)
+        public ActionResult<List<clsReqcompteutilisateur>> UpdateFirstConnexion([FromBody] clsParametreglobale request)
+
         {
-            if (string.IsNullOrEmpty(CU_LOGINOLD) || string.IsNullOrEmpty(CU_MOTDEPASSEOLD))
+            if (string.IsNullOrEmpty(request.CU_LOGINOLD) || string.IsNullOrEmpty(request.CU_MOTDEPASSEOLD))
                 return BadRequest("Identifiants actuels manquants.");
 
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgUpdateFirstconnexion(
-                    TU_CODETYPEUTILISATEUR,
-                    CU_MOTDEPASSEOLD,
-                    CU_LOGINOLD,
-                    CU_MOTDEPASSENEW,
-                    CU_LOGINNEW
+                    request.TU_CODETYPEUTILISATEUR,
+                    request.CU_MOTDEPASSEOLD,
+                    request.CU_LOGINOLD,
+                    request.CU_MOTDEPASSENEW,
+                    request.CU_LOGINNEW
                 );
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgUpdateFirstconnexionResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -177,6 +370,36 @@ namespace MgRequeteClients.API.Controller
                 return StatusCode(500, $"Erreur serveur : {ex.Message}");
             }
         }
+
+        //[HttpPost("pvgUpdateFirstconnexion")]
+        //public ActionResult<List<clsReqcompteutilisateur>> UpdateFirstConnexion(
+        //[FromQuery] string TU_CODETYPEUTILISATEUR,
+        //[FromQuery] string CU_MOTDEPASSEOLD,
+        //[FromQuery] string CU_LOGINOLD,
+        //[FromQuery] string CU_MOTDEPASSENEW,
+        //[FromQuery] string CU_LOGINNEW)
+        //{
+        //    if (string.IsNullOrEmpty(CU_LOGINOLD) || string.IsNullOrEmpty(CU_MOTDEPASSEOLD))
+        //        return BadRequest("Identifiants actuels manquants.");
+
+        //    try
+        //    {
+        //        var service = new RequeteClientsClasse(_configuration);
+        //        var result = service.pvgUpdateFirstconnexion(
+        //            TU_CODETYPEUTILISATEUR,
+        //            CU_MOTDEPASSEOLD,
+        //            CU_LOGINOLD,
+        //            CU_MOTDEPASSENEW,
+        //            CU_LOGINNEW
+        //        );
+        //        return Ok(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Erreur dans pvgUpdateFirstconnexion");
+        //        return StatusCode(500, $"Erreur serveur : {ex.Message}");
+        //    }
+        //}
 
         [HttpPost("pvgMajReqrequete")]
         public ActionResult<clsReqrequete> pvgMajReqrequete([FromBody] ObjetsWrapper<clsReqrequete> data)
@@ -188,7 +411,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajReqrequete(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -207,7 +433,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteRelance(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteRelanceResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -228,7 +457,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgChargerDansDataSetParOperateurs(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgChargerDansDataSetParOperateursResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -247,7 +479,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgChargerDansDataSetParOperateursNotif(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgChargerDansDataSetParOperateursNotifResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -266,7 +501,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgEnvoiEmail(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgEnvoiEmailResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -285,7 +523,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequete(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -305,7 +546,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajReqrequeteEtape(data.Objets);
-                return Ok(new { Objet = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteEtapeResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+               // return Ok(new { Objet = result });
             }
             catch (Exception ex)
             {
@@ -324,7 +569,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtape(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -343,7 +592,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeparRequete(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeparRequeteResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -362,7 +615,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteDoc(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteDocResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -381,7 +638,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInfosDuClient(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgInfosDuClientResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -400,7 +661,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeConsultation(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeConsultationResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -419,7 +684,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgChargerDansDataSetListeHistorique(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgChargerDansDataSetListeHistoriqueResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -438,7 +707,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeCombo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -461,7 +734,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajReqrequeteEtapeParam(data.Objets);
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteEtapeParamResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(result);
             }
             catch (Exception ex)
             {
@@ -480,7 +757,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeParam(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeParamResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -499,7 +780,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeParamCombo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeParamComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -518,7 +803,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgForgotPassword(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgForgotPasswordResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -537,7 +826,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgPasswordRequest(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgPasswordRequestResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -556,7 +849,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeSMS(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeSMSResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -575,7 +872,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgLectureNotification(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgLectureNotificationResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -594,7 +895,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteBCAO(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteBCAOResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -613,7 +918,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajReqrequeteContentieux(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteContentieuxResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -632,7 +941,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteContentieux(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteContentieuxResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -651,7 +964,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteContentieuxCombo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteContentieuxComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -677,7 +994,7 @@ namespace MgRequeteClients.API.Controller
         //    }
         //}
 
-       // [HttpPost("pvgpvgMajReqrequeteEtapeUPloadFile")]
+        // [HttpPost("pvgpvgMajReqrequeteEtapeUPloadFile")]
         //public ActionResult<clsReqrequeteetape> pvgpvgMajReqrequeteEtapeUPloadFile()
         //{
         //    try
@@ -710,13 +1027,28 @@ namespace MgRequeteClients.API.Controller
         //}
 
         [HttpPost("pvgNomDeLaStructure")]
-        public ActionResult<string> pvgNomDeLaStructure([FromQuery] string PP_CODEPARAMETRE)
+        public ActionResult<string> pvgNomDeLaStructure([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgNomDeLaStructure(PP_CODEPARAMETRE);
-                return Ok(result);
+                var result = service.pvgNomDeLaStructure(request.PP_CODEPARAMETRE);
+                // Sérialiser avec Newtonsoft
+                var json =  JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                var jObject = JObject.Parse(result);
+
+                // Vérifie si la propriété "Table" existe, puis la renomme en "TABLE"
+                if (jObject["Table"] != null)
+                {
+                    jObject["TABLE"] = jObject["Table"];
+                    jObject.Remove("Table");
+                }
+
+                // Re-stringify (équivalent de JSON.stringify)
+                string jsonModifie = JsonConvert.SerializeObject(jObject.ToString());
+
+                return jsonModifie;
             }
             catch (Exception ex)
             {
@@ -725,14 +1057,35 @@ namespace MgRequeteClients.API.Controller
             }
         }
 
+        //[HttpPost("pvgNomDeLaStructure")]
+        //public ActionResult<string> pvgNomDeLaStructure([FromQuery] string PP_CODEPARAMETRE)
+        //{
+        //    try
+        //    {
+        //        var service = new RequeteClientsClasse(_configuration);
+        //        var result = service.pvgNomDeLaStructure(PP_CODEPARAMETRE);
+        //        return Ok(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Erreur dans pvgNomDeLaStructure");
+        //        return StatusCode(500, new { Erreur = ex.Message });
+        //    }
+        //}
+
         [HttpPost("pvgTableauDeBord")]
-        public ActionResult<clsTableauDeBord> pvgTableauDeBord([FromQuery] string AG_CODEAGENCE, [FromQuery] string RQ_DATEDEBUT, [FromQuery] string RQ_DATEFIN, [FromQuery] string CU_CODECOMPTEUTULISATEUR, [FromQuery] string TYPEETAT)
+        public ActionResult<clsTableauDeBord> pvgTableauDeBord([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgTableauDeBord(AG_CODEAGENCE, RQ_DATEDEBUT, RQ_DATEFIN, CU_CODECOMPTEUTULISATEUR, TYPEETAT);
-                return Ok(result);
+                var result = service.pvgTableauDeBord(request.AG_CODEAGENCE, request.RQ_DATEDEBUT, request.RQ_DATEFIN, request.CU_CODECOMPTEUTULISATEUR, request.TYPEETAT);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgTableauDeBordResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+
+                //return Ok(result);
             }
             catch (Exception ex)
             {
@@ -751,7 +1104,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajUtilisateurDroitParam(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajUtilisateurDroitParamResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -770,7 +1127,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurDroitParam(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajUtilisateurDroitParamResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -790,7 +1151,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurDroitParamCombo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajUtilisateurDroitParamResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -809,7 +1174,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajUtilisateurDroit(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajUtilisateurDroitResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -829,7 +1198,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurDroit(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateurDroitResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -848,7 +1221,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurDroitCombo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateurDroitComboResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -867,7 +1244,11 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeUtilisateurDroitInfo(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgListeUtilisateurDroitInfoResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
+                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {
@@ -884,7 +1265,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInsertIntoDatasetZoneWeb();
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -894,13 +1278,16 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgInsertIntoDatasetAgenceWeb")]
-        public ActionResult<clsAgenceDTO> pvgInsertIntoDatasetAgenceWeb([FromQuery] string EX_EXERCICE, [FromQuery] string SO_CODESOCIETE, [FromQuery] string OP_CODEOPERATEUR, [FromQuery] string ZN_CODEZONE)
+        public ActionResult<clsAgenceDTO> pvgInsertIntoDatasetAgenceWeb([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgInsertIntoDatasetAgenceWeb(EX_EXERCICE, SO_CODESOCIETE, OP_CODEOPERATEUR, ZN_CODEZONE);
-                return Ok(result);
+                var result = service.pvgInsertIntoDatasetAgenceWeb(request.EX_EXERCICE, request.SO_CODESOCIETE, request.OP_CODEOPERATEUR, request.ZN_CODEZONE);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -917,7 +1304,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInsertIntoDatasetExerciceWeb();
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -933,7 +1323,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInsertIntoDatasetPeriodiciteWeb();
-                return Ok(result);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -954,7 +1347,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInsertIntoDatasetListeClient(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -965,13 +1361,16 @@ namespace MgRequeteClients.API.Controller
 
 
         [HttpPost("pvgPeriodiciteWeb")]
-        public ActionResult<clsPeriodeDTO> pvgPeriodiciteWeb([FromQuery] string EX_EXERCICE)
+        public ActionResult<clsPeriodeDTO> pvgPeriodiciteWeb([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgPeriodiciteWeb(EX_EXERCICE);
-                return Ok(result);
+                var result = service.pvgPeriodiciteWeb(request.PE_CODEPERIODICITE);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -981,13 +1380,16 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgPeriodiciteDateDebutFin")]
-        public ActionResult<clsPeriodeDateDebutDateFinDTO> pvgPeriodiciteDateDebutFin([FromQuery] string EX_EXERCICE, [FromQuery] string MO_CODEMOIS, [FromQuery] string PE_CODEPERIODICITE)
+        public ActionResult<clsPeriodeDateDebutDateFinDTO> pvgPeriodiciteDateDebutFin([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgPeriodiciteDateDebutFin(EX_EXERCICE, MO_CODEMOIS, PE_CODEPERIODICITE);
-                return Ok(result);
+                var result = service.pvgPeriodiciteDateDebutFin(request.EX_EXERCICE, request.MO_CODEMOIS, request.PE_CODEPERIODICITE);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -997,13 +1399,16 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgFrequenceReclamation")]
-        public ActionResult<clsFrequenceReclamationDTO> pvgFrequenceReclamation([FromQuery] string AG_CODEAGENCE, [FromQuery] string RQ_DATEDEBUT, [FromQuery] string RQ_DATEFIN, [FromQuery] string CU_CODECOMPTEUTULISATEUR, [FromQuery] string TYPEETAT)
+        public ActionResult<clsFrequenceReclamationDTO> pvgFrequenceReclamation([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgFrequenceReclamation( AG_CODEAGENCE,RQ_DATEDEBUT,  RQ_DATEFIN,  CU_CODECOMPTEUTULISATEUR,  TYPEETAT);
-                return Ok(result);
+                var result = service.pvgFrequenceReclamation( request.AG_CODEAGENCE,request.RQ_DATEDEBUT,  request.RQ_DATEFIN,  request.CU_CODECOMPTEUTULISATEUR,  request.TYPEETAT);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgFrequenceReclamationResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1022,7 +1427,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgChargerDansDataSetDASHBOARD(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgChargerDansDataSetDASHBOARDResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1032,13 +1440,16 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgTableauDeBordstatistique")]
-        public ActionResult<clsTableauDeBord> pvgTableauDeBordstatistique([FromQuery] string AG_CODEAGENCE, [FromQuery] string RQ_DATEDEBUT, [FromQuery] string RQ_DATEFIN, [FromQuery] string CU_CODECOMPTEUTULISATEUR, [FromQuery] string TYPEETAT)
+        public ActionResult<clsTableauDeBord> pvgTableauDeBordstatistique([FromBody] clsParametreglobale request)
         {
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgTableauDeBordstatistique( AG_CODEAGENCE,  RQ_DATEDEBUT,  RQ_DATEFIN,  CU_CODECOMPTEUTULISATEUR,  TYPEETAT);
-                return Ok(result);
+                var result = service.pvgTableauDeBordstatistique(request.AG_CODEAGENCE,  request.RQ_DATEDEBUT,  request.RQ_DATEFIN,  request.CU_CODECOMPTEUTULISATEUR,  request.TYPEETAT);
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgTableauDeBordstatistiqueResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1057,7 +1468,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgMajReqrequeteAvisclient(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteAvisclientResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1067,16 +1481,28 @@ namespace MgRequeteClients.API.Controller
         }
 
         [HttpPost("pvgAjouterdroitOperateur")]
-        public ActionResult<string> pvgAjouterdroitOperateur([FromBody] ObjetsWrapper<clsRequtilisateurdroitparametre> data)
+        public ActionResult<string> pvgAjouterdroitOperateur([FromBody] RequtilisateurdroitparametreWrapper data)
         {
-            if (data?.Objets == null || data.Objets.Count == 0)
+            if (data?.Objet == null || data.Objet.Count == 0)
                 return BadRequest("Paramètre Objets manquant ou vide.");
 
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgAjouterdroitOperateur(data.Objets);
-                return Ok(result); // Le service retourne une string
+                var result = service.pvgAjouterdroitOperateur(data.Objet);
+                var jObject = JObject.Parse(result);
+
+                // Vérifie si la propriété "Table" existe, puis la renomme en "TABLE"
+                if (jObject["Table"] != null)
+                {
+                    jObject["TABLE"] = jObject["Table"];
+                    jObject.Remove("Table");
+                }
+
+                // Re-stringify (équivalent de JSON.stringify)
+                string jsonModifie = JsonConvert.SerializeObject(jObject.ToString());
+
+                return jsonModifie;
             }
             catch (Exception ex)
             {
@@ -1095,7 +1521,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgDroitParOperateurs(data.Objets);
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(new { pvgDroitParOperateursResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1111,7 +1540,10 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgInsertIntoDatasetListeDroitUtilisateur();
-                return Ok(new { Objets = result });
+                // Sérialiser avec Newtonsoft
+                var json = JsonConvert.SerializeObject(result);
+
+                return Content(json, "application/json");
             }
             catch (Exception ex)
             {
@@ -1183,7 +1615,10 @@ namespace MgRequeteClients.API.Controller
                         {
                             var service = new RequeteClientsClasse(_configuration);
                             var result = service.pvgpvgMajReqrequeteEtapeUPloadFile();
-                            return Ok(result);
+                            // Sérialiser avec Newtonsoft
+                            var json = JsonConvert.SerializeObject(new { pvgpvgMajReqrequeteEtapeUPloadFileResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                            return Content(json, "application/json");
                         }
                         catch (Exception ex)
                         {
@@ -1200,7 +1635,10 @@ namespace MgRequeteClients.API.Controller
                         {
                             var service = new RequeteClientsClasse(_configuration);
                             var result = service.pvgpvgMajReqrequeteUPloadFile();
-                            return Ok(result);
+                            // Sérialiser avec Newtonsoft
+                            var json = JsonConvert.SerializeObject(new { pvgpvgMajReqrequeteUPloadFileResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                            return Content(json, "application/json");
                         }
                         catch (Exception ex)
                         {
@@ -1217,7 +1655,10 @@ namespace MgRequeteClients.API.Controller
                         {
                             var service = new RequeteClientsClasse(_configuration);
                             var result = service.pvgMajReqrequeteContentieuxUPloadFile();
-                            return Ok(result);
+                            // Sérialiser avec Newtonsoft
+                            var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteContentieuxUPloadFileResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+
+                            return Content(json, "application/json");
                         }
                         catch (Exception ex)
                         {

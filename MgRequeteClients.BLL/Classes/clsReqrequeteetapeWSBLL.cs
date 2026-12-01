@@ -191,8 +191,8 @@ namespace MgRequeteClients.BLL.Classes
 		public DataSet pvgInfosDuClient(clsDonnee clsDonnee, clsObjetEnvoi clsObjetEnvoi)
         {
             
-            //if (clsObjetEnvoi.OE_PARAM.Length > 1)
-            if (clsObjetEnvoi.OE_PARAM[1] != "")
+            if (clsObjetEnvoi.OE_PARAM.Length > 1)
+            //if (clsObjetEnvoi.OE_PARAM[1] != "")
             {
                 return clsReqrequeteetapeWSDAL.pvgInfosDuClientNew(clsDonnee, clsObjetEnvoi.OE_PARAM);
             }

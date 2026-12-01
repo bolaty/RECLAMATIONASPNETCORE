@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MgRequeteClients.BLL.Classes;
-using MgRequeteClients.API.Models;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Threading.Tasks;
-using MgRequeteClients.DAL.Classes;
 using MgRequeteClients.Tools.Classes;
 using MgRequeteClients.API.ServiceContract;
 using Newtonsoft.Json;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using MgRequeteClients.BOJ.BusinessObjects;
 using System.Reflection;

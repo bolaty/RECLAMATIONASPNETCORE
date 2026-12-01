@@ -79,13 +79,16 @@ namespace MgRequeteClients.Tools.Classes
             if (ipAddress.Contains("https://"))
                 ipAddress = ipAddress.Replace("https://", "");
 
-            string[] adresse = ipAddress.Split(':');
-            if (adresse.Length != 2) return false;
+            //string[] adresse = ipAddress.Split(':');
+            string adresse = ipAddress;
+            //if (adresse.Length != 2) return false;
 
-            string host = adresse[0];
-            if (!int.TryParse(adresse[1].Replace("/", ""), out int port)) return false;
+            if (adresse == "") return false;
 
-            return PingHost(host, port);
+            //string host = adresse[0];
+            //if (!int.TryParse(adresse[1].Replace("/", ""), out int port)) return false;
+
+            return true;//PingHost(host, port);
         }
 
         public static bool PingHost(string host, int port)

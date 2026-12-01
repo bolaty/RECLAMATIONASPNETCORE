@@ -17,6 +17,35 @@
         }
       }
     },
+    "/Agence.svc/clients": {
+      "get": {
+        "tags": [
+          "Agence"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSet"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSet"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/Agence.svc/ajouter": {
       "post": {
         "tags": [
@@ -264,7 +293,178 @@
         }
       }
     },
+    "/RequeteClientsClasse.svc/pvgChargerDansDataSetNature": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgDeSACTIVATION": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/RequeteClientsClasse.svc/pvgListeUtilisateurs": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqcompteutilisateur"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgListeUtilisateursDesactive": {
       "post": {
         "tags": [
           "RequeteClientsClasse"
@@ -435,6 +635,291 @@
         }
       }
     },
+    "/RequeteClientsClasse.svc/pvgReqtyperequeteCombo": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgReqmodecollecteCombo": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqtyperequete"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgReqstatutrecevabiliteCombo": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqstatutrecevabilite"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqstatutrecevabilite"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqstatutrecevabilite"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgReqniveausatisfactionCombo": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqniveausatisfaction"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqniveausatisfaction"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsReqniveausatisfaction"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RequeteClientsClasse.svc/pvgReqAgenceCombo": {
+      "post": {
+        "tags": [
+          "RequeteClientsClasse"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetsEnvoiListeWrapper"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsAgence"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsAgence"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/clsAgence"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/RequeteClientsClasse.svc/pvgListeUtilisateursCombo": {
       "post": {
         "tags": [
@@ -554,43 +1039,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "TU_CODETYPEUTILISATEUR",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_MOTDEPASSEOLD",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_LOGINOLD",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_MOTDEPASSENEW",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_LOGINNEW",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2027,15 +2494,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "PP_CODEPARAMETRE",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2065,43 +2542,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "AG_CODEAGENCE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEDEBUT",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEFIN",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_CODECOMPTEUTULISATEUR",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "TYPEETAT",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2559,36 +3018,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "EX_EXERCICE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "SO_CODESOCIETE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "OP_CODEOPERATEUR",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "ZN_CODEZONE",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2733,15 +3181,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "EX_EXERCICE",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2771,29 +3229,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "EX_EXERCICE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "MO_CODEMOIS",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "PE_CODEPERIODICITE",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2823,43 +3277,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "AG_CODEAGENCE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEDEBUT",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEFIN",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_CODECOMPTEUTULISATEUR",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "TYPEETAT",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -2946,43 +3382,25 @@
         "tags": [
           "RequeteClientsClasse"
         ],
-        "parameters": [
-          {
-            "name": "AG_CODEAGENCE",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEDEBUT",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "RQ_DATEFIN",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "CU_CODECOMPTEUTULISATEUR",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "TYPEETAT",
-            "in": "query",
-            "schema": {
-              "type": "string"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/clsParametreglobale"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -3073,17 +3491,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/clsRequtilisateurdroitparametreObjetsWrapper"
+                "$ref": "#/components/schemas/RequtilisateurdroitparametreWrapper"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/clsRequtilisateurdroitparametreObjetsWrapper"
+                "$ref": "#/components/schemas/RequtilisateurdroitparametreWrapper"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/clsRequtilisateurdroitparametreObjetsWrapper"
+                "$ref": "#/components/schemas/RequtilisateurdroitparametreWrapper"
               }
             }
           }
@@ -3844,6 +4262,19 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/clsObjetEnvoiListe"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequtilisateurdroitparametreWrapper": {
+        "type": "object",
+        "properties": {
+          "objet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/clsRequtilisateurdroitparametre"
             },
             "nullable": true
           }
@@ -4659,6 +5090,199 @@
         },
         "additionalProperties": false
       },
+      "clsParametreglobale": {
+        "type": "object",
+        "properties": {
+          "eT_NOMETAT": {
+            "type": "string",
+            "nullable": true
+          },
+          "vappNomFormule": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "vappValeurFormule": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "urL_ETAT": {
+            "type": "string",
+            "nullable": true
+          },
+          "eT_DOSSIER": {
+            "type": "string",
+            "nullable": true
+          },
+          "sL_RESULTAT": {
+            "type": "string",
+            "nullable": true
+          },
+          "premiereexecution": {
+            "type": "string",
+            "nullable": true
+          },
+          "datepremiereexecution": {
+            "type": "string",
+            "nullable": true
+          },
+          "oP_LOGIN": {
+            "type": "string",
+            "nullable": true
+          },
+          "eX_DATEAFFECTATIONRESULTAT": {
+            "type": "string",
+            "nullable": true
+          },
+          "dbuser": {
+            "type": "string",
+            "nullable": true
+          },
+          "sL_LIBELLEMOUCHARD": {
+            "type": "string",
+            "nullable": true
+          },
+          "sL_LIBELLEECRAN": {
+            "type": "string",
+            "nullable": true
+          },
+          "lG_CODELANGUE": {
+            "type": "string",
+            "nullable": true
+          },
+          "sL_MOTDEPASSE": {
+            "type": "string",
+            "nullable": true
+          },
+          "sL_VALEURRETOURS": {
+            "type": "string",
+            "nullable": true
+          },
+          "typeoperation": {
+            "type": "string",
+            "nullable": true
+          },
+          "datedebut": {
+            "type": "string",
+            "nullable": true
+          },
+          "datefin": {
+            "type": "string",
+            "nullable": true
+          },
+          "montanT1": {
+            "type": "string",
+            "nullable": true
+          },
+          "montanT2": {
+            "type": "string",
+            "nullable": true
+          },
+          "nometat": {
+            "type": "string",
+            "nullable": true
+          },
+          "entetE1": {
+            "type": "string",
+            "nullable": true
+          },
+          "entetE2": {
+            "type": "string",
+            "nullable": true
+          },
+          "entetE3": {
+            "type": "string",
+            "nullable": true
+          },
+          "entetE4": {
+            "type": "string",
+            "nullable": true
+          },
+          "clsObjetRetour": {
+            "$ref": "#/components/schemas/clsObjetRetour"
+          },
+          "clsObjetEnvoi": {
+            "$ref": "#/components/schemas/clsObjetEnvoi"
+          },
+          "tU_CODETYPEUTILISATEUR": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_MOTDEPASSENEW": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_LOGINNEW": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_LOGINOLD": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_MOTDEPASSEOLD": {
+            "type": "string",
+            "nullable": true
+          },
+          "rQ_DATEDEBUT": {
+            "type": "string",
+            "nullable": true
+          },
+          "rQ_DATEFIN": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_CODECOMPTEUTULISATEUR": {
+            "type": "string",
+            "nullable": true
+          },
+          "typeetat": {
+            "type": "string",
+            "nullable": true
+          },
+          "mO_CODEMOIS": {
+            "type": "string",
+            "nullable": true
+          },
+          "pP_CODEPARAMETRE": {
+            "type": "string",
+            "nullable": true
+          },
+          "pE_CODEPERIODICITE": {
+            "type": "string",
+            "nullable": true
+          },
+          "clsResultat": {
+            "$ref": "#/components/schemas/clsResultat"
+          },
+          "eX_EXERCICE": {
+            "type": "string",
+            "nullable": true
+          },
+          "sO_CODESOCIETE": {
+            "type": "string",
+            "nullable": true
+          },
+          "aG_CODEAGENCE": {
+            "type": "string",
+            "nullable": true
+          },
+          "zN_CODEZONE": {
+            "type": "string",
+            "nullable": true
+          },
+          "oP_CODEOPERATEUR": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "clsPeriodeDTO": {
         "type": "object",
         "properties": {
@@ -4764,7 +5388,23 @@
       "clsReqcompteutilisateur": {
         "type": "object",
         "properties": {
+          "nA_CODETYPEUTILISATEUR": {
+            "type": "string",
+            "nullable": true
+          },
+          "nA_LIBELLETYPEUTILISATEUR": {
+            "type": "string",
+            "nullable": true
+          },
+          "nA_ACTIF": {
+            "type": "string",
+            "nullable": true
+          },
           "cU_CODECOMPTEUTULISATEUR": {
+            "type": "string",
+            "nullable": true
+          },
+          "cU_ACTIF": {
             "type": "string",
             "nullable": true
           },
@@ -5135,6 +5775,30 @@
               "$ref": "#/components/schemas/clsReqmotdepasseoublier"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "clsReqniveausatisfaction": {
+        "type": "object",
+        "properties": {
+          "nS_CODENIVEAUSATISFACTION": {
+            "type": "string",
+            "nullable": true
+          },
+          "nS_LIBELLENIVEAUSATISFACTION": {
+            "type": "string",
+            "nullable": true
+          },
+          "nS_LIBELLENIVEAUSATISFACTION_TRANSLATE": {
+            "type": "string",
+            "nullable": true
+          },
+          "clsResultat": {
+            "$ref": "#/components/schemas/clsResultat"
+          },
+          "clsObjetEnvoi": {
+            "$ref": "#/components/schemas/clsObjetEnvoi"
           }
         },
         "additionalProperties": false
@@ -5675,6 +6339,26 @@
         },
         "additionalProperties": false
       },
+      "clsReqstatutrecevabilite": {
+        "type": "object",
+        "properties": {
+          "rS_CODESTATUTRECEVABILITE": {
+            "type": "string",
+            "nullable": true
+          },
+          "rS_LIBELLESTATUTRECEVABILITE": {
+            "type": "string",
+            "nullable": true
+          },
+          "clsResultat": {
+            "$ref": "#/components/schemas/clsResultat"
+          },
+          "clsObjetEnvoi": {
+            "$ref": "#/components/schemas/clsObjetEnvoi"
+          }
+        },
+        "additionalProperties": false
+      },
       "clsReqtontineepargnantjournalier": {
         "type": "object",
         "properties": {
@@ -5699,6 +6383,38 @@
             "nullable": true
           },
           "eJ_DATESAISIE": {
+            "type": "string",
+            "nullable": true
+          },
+          "clsResultat": {
+            "$ref": "#/components/schemas/clsResultat"
+          },
+          "clsObjetEnvoi": {
+            "$ref": "#/components/schemas/clsObjetEnvoi"
+          }
+        },
+        "additionalProperties": false
+      },
+      "clsReqtyperequete": {
+        "type": "object",
+        "properties": {
+          "tR_CODETYEREQUETE": {
+            "type": "string",
+            "nullable": true
+          },
+          "nR_CODENATUREREQUETE": {
+            "type": "string",
+            "nullable": true
+          },
+          "tR_LIBELLETYEREQUETE": {
+            "type": "string",
+            "nullable": true
+          },
+          "tR_LIBELLETYEREQUETE_TRANSLATE": {
+            "type": "string",
+            "nullable": true
+          },
+          "tR_STATUT": {
             "type": "string",
             "nullable": true
           },
@@ -5824,6 +6540,10 @@
       "clsRequtilisateurdroitparametre": {
         "type": "object",
         "properties": {
+          "typeoperation": {
+            "type": "string",
+            "nullable": true
+          },
           "cU_CODECOMPTEUTULISATEUR": {
             "type": "string",
             "nullable": true

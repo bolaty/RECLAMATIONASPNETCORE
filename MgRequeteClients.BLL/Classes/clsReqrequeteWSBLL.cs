@@ -291,26 +291,33 @@ namespace MgRequeteClients.BLL.Classes
 
         public string pvgAjouterdroit(clsDonnee clsDonnee, List<MgRequeteClients.BOJ.BusinessObjects.clsRequtilisateurdroitparametre> clsRequtilisateurdroitparametreAjout, clsObjetEnvoi clsObjetEnvoi)
         {
-
+            var testresponse = "";
             
             for (int Idx = 0; Idx < clsRequtilisateurdroitparametreAjout.Count; Idx++)
             {
                 if (clsRequtilisateurdroitparametreAjout[Idx].DP_CODEDROITCOMPTEUTULISATEUR == "12" && clsRequtilisateurdroitparametreAjout[Idx].DP_STATUT == "O")
                 {
-                    clsReqrequeteWSDAL.pvgTestsuroperateurDroit(clsDonnee, clsRequtilisateurdroitparametreAjout[0].CU_CODECOMPTEUTULISATEUR);
+                    testresponse = clsReqrequeteWSDAL.pvgTestsuroperateurDroit(clsDonnee, clsRequtilisateurdroitparametreAjout[0].CU_CODECOMPTEUTULISATEUR, clsRequtilisateurdroitparametreAjout[0].TYPEOPERATION);
                 }
             }
-
-            if (clsRequtilisateurdroitparametreAjout.Count > 0)
-                clsReqrequeteWSDAL.pvgDeleteDroit(clsDonnee, clsRequtilisateurdroitparametreAjout[0].CU_CODECOMPTEUTULISATEUR);
-
-            for (int Idx = 0; Idx < clsRequtilisateurdroitparametreAjout.Count; Idx++)
+            if (testresponse != "O")
             {
-                if (clsRequtilisateurdroitparametreAjout[Idx].DP_CODEDROITCOMPTEUTULISATEUR != "0" && clsRequtilisateurdroitparametreAjout[Idx].DP_STATUT == "O")
+                if (clsRequtilisateurdroitparametreAjout.Count > 0)
+                    clsReqrequeteWSDAL.pvgDeleteDroit(clsDonnee, clsRequtilisateurdroitparametreAjout[0].CU_CODECOMPTEUTULISATEUR);
+
+                for (int Idx = 0; Idx < clsRequtilisateurdroitparametreAjout.Count; Idx++)
                 {
-                    clsReqrequeteWSDAL.pvgInsertDroitOperateur(clsDonnee, clsRequtilisateurdroitparametreAjout[Idx]);
+                    if (clsRequtilisateurdroitparametreAjout[Idx].DP_CODEDROITCOMPTEUTULISATEUR != "0" && clsRequtilisateurdroitparametreAjout[Idx].DP_STATUT == "O")
+                    {
+                        clsReqrequeteWSDAL.pvgInsertDroitOperateur(clsDonnee, clsRequtilisateurdroitparametreAjout[Idx]);
+                    }
                 }
             }
+            else
+            {
+                throw new Exception(testresponse);
+            }
+
             return "";
         }
 

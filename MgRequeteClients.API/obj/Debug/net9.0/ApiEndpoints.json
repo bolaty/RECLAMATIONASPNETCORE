@@ -134,6 +134,26 @@
   },
   {
     "ContainingType": "MgRequeteClients.API.Controller.AgenceController",
+    "Method": "GetClients",
+    "RelativePath": "Agence.svc/clients",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Data.DataSet",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.AgenceController",
     "Method": "Test",
     "RelativePath": "Agence.svc/test",
     "HttpMethod": "GET",
@@ -152,7 +172,7 @@
     "Parameters": [
       {
         "Name": "data",
-        "Type": "MgRequeteClients.API.Controller.RequeteClientsClasseController\u002BObjetsWrapper\u00601[[MgRequeteClients.DTO.BusinessObjects.clsRequtilisateurdroitparametre, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.RequtilisateurdroitparametreWrapper",
         "IsRequired": true
       }
     ],
@@ -222,6 +242,32 @@
   },
   {
     "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "pvgChargerDansDataSetNature",
+    "RelativePath": "RequeteClientsClasse.svc/pvgChargerDansDataSetNature",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
     "Method": "pvgChargerDansDataSetParOperateurs",
     "RelativePath": "RequeteClientsClasse.svc/pvgChargerDansDataSetParOperateurs",
     "HttpMethod": "POST",
@@ -263,6 +309,32 @@
     "ReturnTypes": [
       {
         "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqrequete, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "DeSACTIVATION",
+    "RelativePath": "RequeteClientsClasse.svc/pvgDeSACTIVATION",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -359,29 +431,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "AG_CODEAGENCE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEDEBUT",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEFIN",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_CODECOMPTEUTULISATEUR",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "TYPEETAT",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -431,24 +483,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "EX_EXERCICE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "SO_CODESOCIETE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "OP_CODEOPERATEUR",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "ZN_CODEZONE",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1117,6 +1154,32 @@
   },
   {
     "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "pvgListeUtilisateursDesactive",
+    "RelativePath": "RequeteClientsClasse.svc/pvgListeUtilisateursDesactive",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
     "Method": "ListeUtilisateursRecherche",
     "RelativePath": "RequeteClientsClasse.svc/pvgListeUtilisateursRecherche",
     "HttpMethod": "POST",
@@ -1420,9 +1483,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "PP_CODEPARAMETRE",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1472,19 +1535,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "EX_EXERCICE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "MO_CODEMOIS",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "PE_CODEPERIODICITE",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1508,9 +1561,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "EX_EXERCICE",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1547,6 +1600,136 @@
   },
   {
     "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "ListeReqAgenceCombo",
+    "RelativePath": "RequeteClientsClasse.svc/pvgReqAgenceCombo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsAgence, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "ReqmodecollecteCombo",
+    "RelativePath": "RequeteClientsClasse.svc/pvgReqmodecollecteCombo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqtyperequete, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "ReqniveausatisfactionCombo",
+    "RelativePath": "RequeteClientsClasse.svc/pvgReqniveausatisfactionCombo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqniveausatisfaction, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "ReqstatutrecevabiliteCombo",
+    "RelativePath": "RequeteClientsClasse.svc/pvgReqstatutrecevabiliteCombo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqstatutrecevabilite, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
+    "Method": "ReqtyperequeteCombo",
+    "RelativePath": "RequeteClientsClasse.svc/pvgReqtyperequeteCombo",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "data",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.ObjetsEnvoiListeWrapper",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[MgRequeteClients.DTO.BusinessObjects.clsReqtyperequete, MgRequeteClients.DTO, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "MgRequeteClients.API.Controller.RequeteClientsClasseController",
     "Method": "pvgTableauDeBord",
     "RelativePath": "RequeteClientsClasse.svc/pvgTableauDeBord",
     "HttpMethod": "POST",
@@ -1554,29 +1737,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "AG_CODEAGENCE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEDEBUT",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEFIN",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_CODECOMPTEUTULISATEUR",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "TYPEETAT",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1600,29 +1763,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "AG_CODEAGENCE",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEDEBUT",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "RQ_DATEFIN",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_CODECOMPTEUTULISATEUR",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "TYPEETAT",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1646,29 +1789,9 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "TU_CODETYPEUTILISATEUR",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_MOTDEPASSEOLD",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_LOGINOLD",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_MOTDEPASSENEW",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "CU_LOGINNEW",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "request",
+        "Type": "MgRequeteClients.DTO.BusinessObjects.clsParametreglobale",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [

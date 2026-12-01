@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MgRequeteClients.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6642dc20071424e771d4db1a069be16b5cf1f8da")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+705c380c4862d60ae50af6360c9207988e32a377")]
 [assembly: System.Reflection.AssemblyProductAttribute("MgRequeteClients.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MgRequeteClients.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

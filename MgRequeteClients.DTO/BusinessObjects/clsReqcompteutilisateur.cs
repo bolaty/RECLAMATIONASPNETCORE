@@ -41,6 +41,11 @@ namespace MgRequeteClients.DTO.BusinessObjects
         private string _SL_MESSAGE = "";
         private string _SL_CODEMESSAGE = "";
 
+        private string _NA_CODETYPEUTILISATEUR = "";
+        private string _NA_LIBELLETYPEUTILISATEUR = "";
+        private string _NA_ACTIF = "";
+        private string _CU_ACTIF = "";
+
         private clsReqoperateur _clsReqoperateur;
         private clsReqmicclient _clsReqmicclient;
         private clsReqtontineepargnantjournalier _clsReqtontineepargnantjournalier;
@@ -52,13 +57,32 @@ namespace MgRequeteClients.DTO.BusinessObjects
         #endregion
 
         #region ACCESSEURS
-        
+        public string NA_CODETYPEUTILISATEUR
+        {
+            get { return _NA_CODETYPEUTILISATEUR; }
+            set { _NA_CODETYPEUTILISATEUR = value; }
+        }
+        public string NA_LIBELLETYPEUTILISATEUR
+        {
+            get { return _NA_LIBELLETYPEUTILISATEUR; }
+            set { _NA_LIBELLETYPEUTILISATEUR = value; }
+        }
+        public string NA_ACTIF
+        {
+            get { return _NA_ACTIF; }
+            set { _NA_ACTIF = value; }
+        }
         public string CU_CODECOMPTEUTULISATEUR
         {
             get { return _CU_CODECOMPTEUTULISATEUR; }
             set { _CU_CODECOMPTEUTULISATEUR = value; }
         }
-
+        
+        public string CU_ACTIF
+        {
+            get { return _CU_ACTIF; }
+            set { _CU_ACTIF = value; }
+        }
         public string AG_CODEAGENCE
         {
             get { return _AG_CODEAGENCE; }
@@ -305,6 +329,12 @@ namespace MgRequeteClients.DTO.BusinessObjects
             this.SL_CODEMESSAGE = clsReqcompteutilisateur.SL_CODEMESSAGE;
             this.SL_MESSAGE = clsReqcompteutilisateur.SL_MESSAGE;
             this.SL_RESULTAT = clsReqcompteutilisateur.SL_RESULTAT;
+
+            this.NA_CODETYPEUTILISATEUR = clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR;
+            this.NA_LIBELLETYPEUTILISATEUR = clsReqcompteutilisateur.NA_LIBELLETYPEUTILISATEUR;
+            this.NA_ACTIF = clsReqcompteutilisateur.NA_ACTIF;
+            this.CU_ACTIF = clsReqcompteutilisateur.CU_ACTIF;
+
         }
 
         #endregion

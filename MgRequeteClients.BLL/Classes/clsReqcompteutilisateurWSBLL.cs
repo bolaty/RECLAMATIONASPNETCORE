@@ -168,12 +168,23 @@ namespace MgRequeteClients.BLL.Classes
 			return "";
 		}
 
-		///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
-		///<param name=clsDonnee>Classe d'acces aux donnees</param>
-		///<param name="clsObjetEnvoi">clsObjetEnvoi</param>
-		///<returns>Une collection de clsReqcompteutilisateur </returns>
-		///<author>Home Technology</author>
-		public List<clsReqcompteutilisateur> pvgCharger(clsDonnee clsDonnee,clsObjetEnvoi clsObjetEnvoi)
+        
+        ///<summary>Cette fonction permet de d'executer une requete DML de suppression dans la base de donnees avec ou sans critères (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
+        ///<param name=clsDonnee>Classe d'acces aux donnees</param>
+        ///<param name="vppCritere">critères de la requête scalaire</param>
+        ///<author>Home Technology</author>
+        public string pvgDeSACTIVATION(clsDonnee clsDonnee, clsObjetEnvoi clsObjetEnvoi)
+        {
+            clsReqcompteutilisateurWSDAL.pvgDeSACTIVATION(clsDonnee, clsObjetEnvoi.OE_PARAM);
+            return "";
+        }
+
+        ///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
+        ///<param name=clsDonnee>Classe d'acces aux donnees</param>
+        ///<param name="clsObjetEnvoi">clsObjetEnvoi</param>
+        ///<returns>Une collection de clsReqcompteutilisateur </returns>
+        ///<author>Home Technology</author>
+        public List<clsReqcompteutilisateur> pvgCharger(clsDonnee clsDonnee,clsObjetEnvoi clsObjetEnvoi)
 		{
 			return clsReqcompteutilisateurWSDAL.pvgSelect(clsDonnee, clsObjetEnvoi.OE_PARAM);
 		}
@@ -195,8 +206,27 @@ namespace MgRequeteClients.BLL.Classes
 		///<author>Home Technology</author>
 		public DataSet pvgChargerDansDataSet(clsDonnee clsDonnee,clsObjetEnvoi clsObjetEnvoi)
 		{
-			return clsReqcompteutilisateurWSDAL.pvgChargerDansDataSet(clsDonnee, clsObjetEnvoi.OE_PARAM);
+            return clsReqcompteutilisateurWSDAL.pvgChargerDansDataSet(clsDonnee, clsObjetEnvoi.OE_PARAM);
 		}
+        ///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
+        ///<param name=clsDonnee>Classe d'acces aux donnees</param>
+        ///<param name="clsObjetEnvoi">clsObjetEnvoi</param>
+        ///<returns>Un DataSet comme valeur du résultat de la requete</returns>
+        ///<author>Home Technology</author>
+        public DataSet pvgChargerDansDataSetDesac(clsDonnee clsDonnee, clsObjetEnvoi clsObjetEnvoi)
+        {
+            return clsReqcompteutilisateurWSDAL.pvgChargerDansDataSetDesac(clsDonnee, clsObjetEnvoi.OE_PARAM);
+        }
+        ///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
+        ///<param name=clsDonnee>Classe d'acces aux donnees</param>
+        ///<param name="clsObjetEnvoi">clsObjetEnvoi</param>
+        ///<returns>Un DataSet comme valeur du résultat de la requete</returns>
+        ///<author>Home Technology</author>
+        public DataSet pvgChargerDansDataSetNature(clsDonnee clsDonnee, clsObjetEnvoi clsObjetEnvoi)
+        {
+            return clsReqcompteutilisateurWSDAL.pvgChargerDansDataSetNature(clsDonnee, clsObjetEnvoi.OE_PARAM);
+        }
+        
 
         ///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
 		///<param name=clsDonnee>Classe d'acces aux donnees</param>

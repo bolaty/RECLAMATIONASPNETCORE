@@ -112,7 +112,9 @@ namespace MgRequeteClients.Tools.Classes
             set
             {
                 vapUtilisateur = clsChaineCaractere.ClasseChaineCaractere.pvgDeCrypter(value);
-                this.vogObjetConnexionLocal.ConnectionString = String.Format(this.vogObjetConnexionLocal.ConnectionString, vapUtilisateur);
+                this.vogObjetConnexionLocal.ConnectionString = "Server=DESKTOP-F9PEV2V\\MSSQLSERVER22;Database=dbMgRequeteClientsTestGesci;Trusted_Connection=True;TrustServerCertificate=True;"; //VIREMENT DEPLACE
+
+                //this.vogObjetConnexionLocal.ConnectionString = String.Format(this.vogObjetConnexionLocal.ConnectionString, vapUtilisateur);
             }
         }
 

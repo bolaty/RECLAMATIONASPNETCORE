@@ -1,7 +1,7 @@
 ﻿using log4net;
 using MgRequeteClients.BLL.Classes;
 using MgRequeteClients.Tools.Classes;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Reflection;
 using System.Net.Mail;
@@ -14,9 +14,9 @@ namespace MgRequeteClients.API.Service
 {
     public class RequeteClientsClasse : IRequeteClientsClasse
     {
-        private clsMessagesWSBLL clsMessagesWSBLL = new clsMessagesWSBLL();
-        private clsAgenceWSBLL clsAgenceWSBLL = new clsAgenceWSBLL();
-        private clsJourneetravailWSBLL clsJourneetravailWSBLL = new clsJourneetravailWSBLL();
+        //private clsMessagesWSBLL clsMessagesWSBLL = new clsMessagesWSBLL();
+        //private clsAgenceWSBLL clsAgenceWSBLL = new clsAgenceWSBLL();
+        //private clsJourneetravailWSBLL clsJourneetravailWSBLL = new clsJourneetravailWSBLL();//
         private clsEditionWSBLL clsEditionWSBLL = new clsEditionWSBLL();
         private clsReqagencelogicielliaisonWSBLL clsReqagencelogicielliaisonWSBLL = new clsReqagencelogicielliaisonWSBLL();
         private clsReqrequeteWSBLL clsReqrequeteWSBLL = new clsReqrequeteWSBLL();
@@ -236,17 +236,17 @@ namespace MgRequeteClients.API.Service
                     return clsReqcompteutilisateurDTOs[0];
                 }
 
-                if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_NUMEROUTILISATEUR) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
-                {
-                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
-                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
-                    //----EXEPTION
-                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
-                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
-                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " CU_NUMEROUTILISATEUR";
-                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
-                    return clsReqcompteutilisateurDTOs[0];
-                }
+                //if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_NUMEROUTILISATEUR) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
+                //{
+                //    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                //    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                //    //----EXEPTION
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " CU_NUMEROUTILISATEUR";
+                //    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                //    return clsReqcompteutilisateurDTOs[0];
+                //}
 
                 if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_ADRESSEGEOGRAPHIQUEUTILISATEUR) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
                 {
@@ -285,17 +285,17 @@ namespace MgRequeteClients.API.Service
                     return clsReqcompteutilisateurDTOs[0];
                 }
 
-                if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_EMAIL) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
-                {
-                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
-                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
-                    //----EXEPTION
-                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
-                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
-                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " CU_EMAIL";
-                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
-                    return clsReqcompteutilisateurDTOs[0];
-                }
+                //if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_EMAIL) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
+                //{
+                //    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                //    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                //    //----EXEPTION
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                //    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " CU_EMAIL";
+                //    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                //    return clsReqcompteutilisateurDTOs[0];
+                //}
                 if (string.IsNullOrEmpty(clsReqcompteutilisateur.CU_LOGIN) && (clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqcompteutilisateur.clsObjetEnvoi.TYPEOPERATION == "1"))
                 {
                     MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
@@ -560,6 +560,7 @@ namespace MgRequeteClients.API.Service
                     clsReqcompteutilisateurBOJ.CU_DATEPIECE = DateTime.Parse(clsReqcompteutilisateurDTO.CU_DATEPIECE);
                     clsReqcompteutilisateurBOJ.CU_NOMBRECONNECTION = clsReqcompteutilisateurDTO.CU_NOMBRECONNECTION;
                     clsReqcompteutilisateurBOJ.CU_CLESESSION = clsReqcompteutilisateurDTO.CU_CLESESSION;
+                    clsReqcompteutilisateurBOJ.NA_CODETYPEUTILISATEUR = clsReqcompteutilisateurDTO.NA_CODETYPEUTILISATEUR;
 
                     clsReqcompteutilisateurBOJ.TYPEOPERATION = clsReqcompteutilisateurDTO.clsObjetEnvoi.TYPEOPERATION;
 
@@ -796,14 +797,17 @@ namespace MgRequeteClients.API.Service
 
             catch (SqlException SQLEx)
             {
+                clsObjetRetour.OR_BOOLEEN = false;
                 MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
                 clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
                 clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
                 clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = SQLEx.Message;
                 clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                
             }
             catch (Exception e)
             {
+                clsObjetRetour.OR_BOOLEEN = false;
                 MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
                 clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
                 clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
@@ -819,8 +823,409 @@ namespace MgRequeteClients.API.Service
             return clsReqcompteutilisateurDTOs[0];
 
         }
-
         public List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgListeUtilisateurs(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets)
+        {
+            clsObjetRetour clsObjetRetour = new clsObjetRetour();
+
+            clsObjetEnvoi clsObjetEnvoi = new clsObjetEnvoi();
+            clsObjetEnvoi.OE_D = _configuration.GetSection("ApiEndpoints:OE_D").Value ?? string.Empty;
+            clsObjetEnvoi.OE_X = _configuration.GetSection("ApiEndpoints:OE_X").Value ?? string.Empty;
+            _clsDonnee.vogCleCryptage = clsObjetEnvoi.OE_D;
+            _clsDonnee.vogUtilisateur = clsObjetEnvoi.OE_X;
+            List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> clsReqcompteutilisateurDTOs = new List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur>();
+
+
+            var culture = new System.Globalization.CultureInfo("fr-FR");
+            Thread.CurrentThread.CurrentCulture = culture;
+
+            foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+            {
+                if (clsObjetEnvoiListe.clsObjetEnvoi == null)
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " clsObjetEnvoi";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+                if (string.IsNullOrEmpty(clsObjetEnvoiListe.clsObjetEnvoi.TYPEOPERATION))
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " TYPEOPERATION";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+
+            }
+
+
+
+
+            try
+            {
+                //_clsDonnee.pvgConnectionBase();
+
+
+                _clsDonnee.pvgDemarrerTransaction();
+                foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+                {
+                    clsObjetEnvoi = new clsObjetEnvoi();
+                    clsReqcompteutilisateurWSBLL clsReqcompteutilisateurWSBLL = new clsReqcompteutilisateurWSBLL();
+                    //===
+                    clsObjetEnvoi.OE_PARAM = clsObjetEnvoiListe.OE_PARAM;
+
+                    //====
+                    clsObjetRetour.SetValue(true, clsReqcompteutilisateurWSBLL.pvgChargerDansDataSet(_clsDonnee, clsObjetEnvoi), MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE);
+                    if (clsObjetRetour.OR_BOOLEEN)
+                    {
+                        if (clsObjetRetour.OR_DATASET.Tables[0].Rows.Count > 0)
+                        {
+                            foreach (DataRow DataRow in clsObjetRetour.OR_DATASET.Tables[0].Rows)
+                            {
+                                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                                clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                                clsReqcompteutilisateurDTOR.CU_CODECOMPTEUTULISATEUR = DataRow["CU_CODECOMPTEUTULISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_CODETYPEUTILISATEUR = DataRow["NA_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.AG_CODEAGENCE = DataRow["AG_CODEAGENCE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_ACTIF = DataRow["CU_ACTIF"].ToString();
+                                clsReqcompteutilisateurDTOR.TU_CODETYPEUTILISATEUR = DataRow["TU_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NUMEROUTILISATEUR = DataRow["CU_NUMEROUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_ADRESSEGEOGRAPHIQUEUTILISATEUR = DataRow["CU_ADRESSEGEOGRAPHIQUEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NOMUTILISATEUR = DataRow["CU_NOMUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_CONTACT = DataRow["CU_CONTACT"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_EMAIL = DataRow["CU_EMAIL"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_LOGIN = DataRow["CU_LOGIN"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_MOTDEPASSE = DataRow["CU_MOTDEPASSE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATECREATION = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECREATION"].ToString()); // DataRow["CU_DATECREATION"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATECLOTURE = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECLOTURE"].ToString()); //DataRow["CU_DATECLOTURE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_TOKEN = DataRow["CU_TOKEN"].ToString();
+                                clsReqcompteutilisateurDTOR.PI_CODEPIECE = DataRow["PI_CODEPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NUMEROPIECE = DataRow["CU_NUMEROPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATEPIECE = DataRow["CU_DATEPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NOMBRECONNECTION = DataRow["CU_NOMBRECONNECTION"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_CLESESSION = DataRow["CU_CLESESSION"].ToString();
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_SUCCESS;
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.SUCCESS_RESULTAT;
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE;
+                                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                            }
+                        }
+                        else
+                        {
+                            MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                            clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_TYPE_OP_REQUIS;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_AUCUN_ELT_TROUVE;
+                            clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                        }
+
+
+                    }
+                    else
+                    {
+                        MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                        clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_TYPE_OP_REQUIS;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_AUCUN_ELT_TROUVE;
+                        clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                    }
+                }
+
+            }
+
+            catch (SqlException SQLEx)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = SQLEx.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            catch (Exception e)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = e.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            finally
+            {
+                //_clsDonnee.pvgDeConnectionBase();
+                _clsDonnee.pvgTerminerTransaction(!clsObjetRetour.OR_BOOLEEN);
+            }
+
+
+            return clsReqcompteutilisateurDTOs;
+
+        }
+        public List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgListeUtilisateursDesactive(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets)
+        {
+            clsObjetRetour clsObjetRetour = new clsObjetRetour();
+
+            clsObjetEnvoi clsObjetEnvoi = new clsObjetEnvoi();
+            clsObjetEnvoi.OE_D = _configuration.GetSection("ApiEndpoints:OE_D").Value ?? string.Empty;
+            clsObjetEnvoi.OE_X = _configuration.GetSection("ApiEndpoints:OE_X").Value ?? string.Empty;
+            _clsDonnee.vogCleCryptage = clsObjetEnvoi.OE_D;
+            _clsDonnee.vogUtilisateur = clsObjetEnvoi.OE_X;
+            List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> clsReqcompteutilisateurDTOs = new List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur>();
+
+
+            var culture = new System.Globalization.CultureInfo("fr-FR");
+            Thread.CurrentThread.CurrentCulture = culture;
+
+            foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+            {
+                if (clsObjetEnvoiListe.clsObjetEnvoi == null)
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " clsObjetEnvoi";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+                if (string.IsNullOrEmpty(clsObjetEnvoiListe.clsObjetEnvoi.TYPEOPERATION))
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " TYPEOPERATION";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+
+            }
+
+
+
+
+            try
+            {
+                //_clsDonnee.pvgConnectionBase();
+
+
+                _clsDonnee.pvgDemarrerTransaction();
+                foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+                {
+                    clsObjetEnvoi = new clsObjetEnvoi();
+                    clsReqcompteutilisateurWSBLL clsReqcompteutilisateurWSBLL = new clsReqcompteutilisateurWSBLL();
+                    //===
+                    clsObjetEnvoi.OE_PARAM = clsObjetEnvoiListe.OE_PARAM;
+
+                    //====
+                    clsObjetRetour.SetValue(true, clsReqcompteutilisateurWSBLL.pvgChargerDansDataSetDesac(_clsDonnee, clsObjetEnvoi), MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE);
+                    if (clsObjetRetour.OR_BOOLEEN)
+                    {
+                        if (clsObjetRetour.OR_DATASET.Tables[0].Rows.Count > 0)
+                        {
+                            foreach (DataRow DataRow in clsObjetRetour.OR_DATASET.Tables[0].Rows)
+                            {
+                                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                                clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                                clsReqcompteutilisateurDTOR.CU_CODECOMPTEUTULISATEUR = DataRow["CU_CODECOMPTEUTULISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_CODETYPEUTILISATEUR = DataRow["NA_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.AG_CODEAGENCE = DataRow["AG_CODEAGENCE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_ACTIF = DataRow["CU_ACTIF"].ToString();
+                                clsReqcompteutilisateurDTOR.TU_CODETYPEUTILISATEUR = DataRow["TU_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NUMEROUTILISATEUR = DataRow["CU_NUMEROUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_ADRESSEGEOGRAPHIQUEUTILISATEUR = DataRow["CU_ADRESSEGEOGRAPHIQUEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NOMUTILISATEUR = DataRow["CU_NOMUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_CONTACT = DataRow["CU_CONTACT"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_EMAIL = DataRow["CU_EMAIL"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_LOGIN = DataRow["CU_LOGIN"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_MOTDEPASSE = DataRow["CU_MOTDEPASSE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATECREATION = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECREATION"].ToString()); // DataRow["CU_DATECREATION"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATECLOTURE = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECLOTURE"].ToString()); //DataRow["CU_DATECLOTURE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_TOKEN = DataRow["CU_TOKEN"].ToString();
+                                clsReqcompteutilisateurDTOR.PI_CODEPIECE = DataRow["PI_CODEPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NUMEROPIECE = DataRow["CU_NUMEROPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_DATEPIECE = DataRow["CU_DATEPIECE"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_NOMBRECONNECTION = DataRow["CU_NOMBRECONNECTION"].ToString();
+                                clsReqcompteutilisateurDTOR.CU_CLESESSION = DataRow["CU_CLESESSION"].ToString();
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_SUCCESS;
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.SUCCESS_RESULTAT;
+                                clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE;
+                                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                            }
+                        }
+                        else
+                        {
+                            MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                            clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_TYPE_OP_REQUIS;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                            clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_AUCUN_ELT_TROUVE;
+                            clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                        }
+
+
+                    }
+                    else
+                    {
+                        MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                        clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_TYPE_OP_REQUIS;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_AUCUN_ELT_TROUVE;
+                        clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                    }
+                }
+
+            }
+
+            catch (SqlException SQLEx)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = SQLEx.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            catch (Exception e)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = e.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            finally
+            {
+                //_clsDonnee.pvgDeConnectionBase();
+                _clsDonnee.pvgTerminerTransaction(!clsObjetRetour.OR_BOOLEEN);
+            }
+
+
+            return clsReqcompteutilisateurDTOs;
+
+        }
+        public List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgDeSACTIVATION(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets)
+        {
+            clsObjetRetour clsObjetRetour = new clsObjetRetour();
+
+            clsObjetEnvoi clsObjetEnvoi = new clsObjetEnvoi();
+            clsObjetEnvoi.OE_D = _configuration.GetSection("ApiEndpoints:OE_D").Value ?? string.Empty;
+            clsObjetEnvoi.OE_X = _configuration.GetSection("ApiEndpoints:OE_X").Value ?? string.Empty;
+            _clsDonnee.vogCleCryptage = clsObjetEnvoi.OE_D;
+            _clsDonnee.vogUtilisateur = clsObjetEnvoi.OE_X;
+            List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> clsReqcompteutilisateurDTOs = new List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur>();
+
+
+            var culture = new System.Globalization.CultureInfo("fr-FR");
+            Thread.CurrentThread.CurrentCulture = culture;
+
+            foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+            {
+                if (clsObjetEnvoiListe.clsObjetEnvoi == null)
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " clsObjetEnvoi";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+                if (string.IsNullOrEmpty(clsObjetEnvoiListe.clsObjetEnvoi.TYPEOPERATION))
+                {
+                    MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                    clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                    //----EXEPTION
+                    clsReqcompteutilisateurDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                    clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " TYPEOPERATION";
+                    clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+                    return clsReqcompteutilisateurDTOs;
+                }
+
+            }
+
+
+
+
+            try
+            {
+                //_clsDonnee.pvgConnectionBase();
+
+
+                _clsDonnee.pvgDemarrerTransaction();
+                foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
+                {
+                    clsObjetEnvoi = new clsObjetEnvoi();
+                    clsReqcompteutilisateurWSBLL clsReqcompteutilisateurWSBLL = new clsReqcompteutilisateurWSBLL();
+                    //===
+                    clsObjetEnvoi.OE_PARAM = clsObjetEnvoiListe.OE_PARAM;
+
+                    //====
+                    clsObjetRetour.SetValue(true, clsReqcompteutilisateurWSBLL.pvgDeSACTIVATION(_clsDonnee, clsObjetEnvoi), MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE);
+                    if (clsObjetRetour.OR_BOOLEEN)
+                    {
+                        MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                        clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_SUCCESS;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.SUCCESS_RESULTAT;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE;
+                        clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+
+
+                    }
+                    else
+                    {
+                        MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                        clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_TYPE_OP_REQUIS;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                        clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_AUCUN_ELT_TROUVE;
+                        clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTOR);
+                    }
+                }
+
+            }
+
+            catch (SqlException SQLEx)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = SQLEx.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            catch (Exception e)
+            {
+                MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
+                clsReqcompteutilisateurDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat(); ;
+                clsReqcompteutilisateurDTO.clsResultat.SL_RESULTAT = "FALSE";
+                clsReqcompteutilisateurDTO.clsResultat.SL_MESSAGE = e.Message;
+                clsReqcompteutilisateurDTOs.Add(clsReqcompteutilisateurDTO);
+            }
+            finally
+            {
+                //_clsDonnee.pvgDeConnectionBase();
+                _clsDonnee.pvgTerminerTransaction(!clsObjetRetour.OR_BOOLEEN);
+            }
+
+
+            return clsReqcompteutilisateurDTOs;
+
+        }
+
+        public List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgChargerDansDataSetNature(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets)
         {
             clsObjetRetour clsObjetRetour = new clsObjetRetour();
 
@@ -867,7 +1272,9 @@ namespace MgRequeteClients.API.Service
 
             try
             {
-
+                //_clsDonnee.pvgConnectionBase();
+               
+                
                 _clsDonnee.pvgDemarrerTransaction();
                 foreach (MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe clsObjetEnvoiListe in Objets)
                 {
@@ -877,7 +1284,7 @@ namespace MgRequeteClients.API.Service
                     clsObjetEnvoi.OE_PARAM = clsObjetEnvoiListe.OE_PARAM;
 
                     //====
-                    clsObjetRetour.SetValue(true, clsReqcompteutilisateurWSBLL.pvgChargerDansDataSet(_clsDonnee, clsObjetEnvoi), MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE);
+                    clsObjetRetour.SetValue(true, clsReqcompteutilisateurWSBLL.pvgChargerDansDataSetNature(_clsDonnee, clsObjetEnvoi), MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE);
                     if (clsObjetRetour.OR_BOOLEEN)
                     {
                         if (clsObjetRetour.OR_DATASET.Tables[0].Rows.Count > 0)
@@ -885,25 +1292,10 @@ namespace MgRequeteClients.API.Service
                             foreach (DataRow DataRow in clsObjetRetour.OR_DATASET.Tables[0].Rows)
                             {
                                 MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur clsReqcompteutilisateurDTOR = new MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur();
-                                clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
-                                clsReqcompteutilisateurDTOR.CU_CODECOMPTEUTULISATEUR = DataRow["CU_CODECOMPTEUTULISATEUR"].ToString();
-                                clsReqcompteutilisateurDTOR.AG_CODEAGENCE = DataRow["AG_CODEAGENCE"].ToString();
-                                clsReqcompteutilisateurDTOR.TU_CODETYPEUTILISATEUR = DataRow["TU_CODETYPEUTILISATEUR"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_NUMEROUTILISATEUR = DataRow["CU_NUMEROUTILISATEUR"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_ADRESSEGEOGRAPHIQUEUTILISATEUR = DataRow["CU_ADRESSEGEOGRAPHIQUEUTILISATEUR"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_NOMUTILISATEUR = DataRow["CU_NOMUTILISATEUR"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_CONTACT = DataRow["CU_CONTACT"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_EMAIL = DataRow["CU_EMAIL"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_LOGIN = DataRow["CU_LOGIN"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_MOTDEPASSE = DataRow["CU_MOTDEPASSE"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_DATECREATION = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECREATION"].ToString()); // DataRow["CU_DATECREATION"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_DATECLOTURE = clsDate.ClasseDate.pvgFormaterDate(DataRow["CU_DATECLOTURE"].ToString()); //DataRow["CU_DATECLOTURE"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_TOKEN = DataRow["CU_TOKEN"].ToString();
-                                clsReqcompteutilisateurDTOR.PI_CODEPIECE = DataRow["PI_CODEPIECE"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_NUMEROPIECE = DataRow["CU_NUMEROPIECE"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_DATEPIECE = DataRow["CU_DATEPIECE"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_NOMBRECONNECTION = DataRow["CU_NOMBRECONNECTION"].ToString();
-                                clsReqcompteutilisateurDTOR.CU_CLESESSION = DataRow["CU_CLESESSION"].ToString();
+                                clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                                clsReqcompteutilisateurDTOR.NA_CODETYPEUTILISATEUR = DataRow["NA_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_LIBELLETYPEUTILISATEUR = DataRow["NA_LIBELLETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_ACTIF = DataRow["NA_ACTIF"].ToString();
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_SUCCESS;
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.SUCCESS_RESULTAT;
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE;
@@ -953,7 +1345,8 @@ namespace MgRequeteClients.API.Service
             }
             finally
             {
-                _clsDonnee.pvgTerminerTransaction(!clsObjetRetour.OR_BOOLEEN);
+                //_clsDonnee.pvgDeConnectionBase();
+                 _clsDonnee.pvgTerminerTransaction(!clsObjetRetour.OR_BOOLEEN);
             }
 
 
@@ -1321,6 +1714,8 @@ namespace MgRequeteClients.API.Service
                                 clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
                                 clsReqcompteutilisateurDTOR.CU_CODECOMPTEUTULISATEUR = DataRow["CU_CODECOMPTEUTULISATEUR"].ToString();
                                 clsReqcompteutilisateurDTOR.CU_NOMUTILISATEUR = DataRow["CU_NOMUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_CODETYPEUTILISATEUR = DataRow["NA_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.AG_CODEAGENCE = DataRow["AG_CODEAGENCE"].ToString();
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_SUCCESS;
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.SUCCESS_RESULTAT;
                                 clsReqcompteutilisateurDTOR.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_MISE_A_JOUR_EFFECTUEE;
@@ -1448,6 +1843,9 @@ namespace MgRequeteClients.API.Service
                                 clsReqcompteutilisateurDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
                                 clsReqcompteutilisateurDTOR.CU_CODECOMPTEUTULISATEUR = DataRow["CU_CODECOMPTEUTULISATEUR"].ToString();
                                 clsReqcompteutilisateurDTOR.AG_CODEAGENCE = DataRow["AG_CODEAGENCE"].ToString();
+                                clsReqcompteutilisateurDTOR.AG_RAISONSOCIAL = DataRow["AG_RAISONSOCIAL"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_CODETYPEUTILISATEUR = DataRow["NA_CODETYPEUTILISATEUR"].ToString();
+                                clsReqcompteutilisateurDTOR.NA_LIBELLETYPEUTILISATEUR = DataRow["NA_LIBELLETYPEUTILISATEUR"].ToString();
                                 clsReqcompteutilisateurDTOR.TU_CODETYPEUTILISATEUR = DataRow["TU_CODETYPEUTILISATEUR"].ToString();
                                 clsReqcompteutilisateurDTOR.CU_NUMEROUTILISATEUR = DataRow["CU_NUMEROUTILISATEUR"].ToString();
                                 clsReqcompteutilisateurDTOR.CU_ADRESSEGEOGRAPHIQUEUTILISATEUR = DataRow["CU_ADRESSEGEOGRAPHIQUEUTILISATEUR"].ToString();
@@ -1740,17 +2138,17 @@ namespace MgRequeteClients.API.Service
                     return clsReqrequeteDTOs[0];
                 }
 
-                if (string.IsNullOrEmpty(clsReqrequete.RQ_NUMERORECOMPTE) && (clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "1" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "11" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "8"))
-                {
-                    MgRequeteClients.DTO.BusinessObjects.clsReqrequete clsReqrequeteDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqrequete();
-                    clsReqrequeteDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
-                    //----EXEPTION
-                    clsReqrequeteDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
-                    clsReqrequeteDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
-                    clsReqrequeteDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " RQ_NUMERORECOMPTE";
-                    clsReqrequeteDTOs.Add(clsReqrequeteDTO);
-                    return clsReqrequeteDTOs[0];
-                }
+                //if (string.IsNullOrEmpty(clsReqrequete.RQ_NUMERORECOMPTE) && (clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "0" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "1" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "11" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "8"))
+                //{
+                //    MgRequeteClients.DTO.BusinessObjects.clsReqrequete clsReqrequeteDTO = new MgRequeteClients.DTO.BusinessObjects.clsReqrequete();
+                //    clsReqrequeteDTO.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
+                //    //----EXEPTION
+                //    clsReqrequeteDTO.clsResultat.SL_CODEMESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.CODE_ERROR_SAISIE_OBLIG;
+                //    clsReqrequeteDTO.clsResultat.SL_RESULTAT = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.ERROR_RESULTAT;
+                //    clsReqrequeteDTO.clsResultat.SL_MESSAGE = MgRequeteClients.BOJ.BusinessObjects.clsDeclaration.MSG_LIBELLE_SAISIE_OBLIGATOIRE + " RQ_NUMERORECOMPTE";
+                //    clsReqrequeteDTOs.Add(clsReqrequeteDTO);
+                //    return clsReqrequeteDTOs[0];
+                //}
 
                 if (string.IsNullOrEmpty(clsReqrequete.CU_CODECOMPTEUTULISATEUR) && (clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "1" || clsReqrequete.clsObjetEnvoi.TYPEOPERATION == "11"))
                 {
@@ -6154,8 +6552,8 @@ namespace MgRequeteClients.API.Service
                                 clsReqinfosduclientDTOR.CU_CONTACT = DataRow["CU_CONTACT"].ToString();
                                 clsReqinfosduclientDTOR.CU_EMAIL = DataRow["CU_EMAIL"].ToString();
 
-                                //if (clsObjetEnvoi.OE_PARAM.Length > 1)
-                                if (clsObjetEnvoi.OE_PARAM[1] != "")
+                                if (clsObjetEnvoi.OE_PARAM.Length > 1)
+                                //if (clsObjetEnvoi.OE_PARAM[1] != "")
                                 {
                                     clsReqinfosduclientDTOR.CU_NOMUTILISATEURASSOCIER = DataRow["CU_NOMUTILISATEURASSOCIER"].ToString();
                                     clsReqinfosduclientDTOR.CU_CONTACTUTILISATEURASSOCIER = DataRow["CU_CONTACTUTILISATEURASSOCIER"].ToString();
@@ -10756,6 +11154,7 @@ namespace MgRequeteClients.API.Service
                     clsOperateurdroitoperateur.DP_CODEDROITCOMPTEUTULISATEUR = clsRequtilisateurdroitparametreDTO.DP_CODEDROITCOMPTEUTULISATEUR.ToString();
                     clsOperateurdroitoperateur.DP_LIBELLEDROITCOMPTEUTULISATEUR = clsRequtilisateurdroitparametreDTO.DP_LIBELLEDROITCOMPTEUTULISATEUR.ToString();
                     clsOperateurdroitoperateur.DP_STATUT = clsRequtilisateurdroitparametreDTO.DP_STATUT.ToString();
+                    clsOperateurdroitoperateur.TYPEOPERATION = clsRequtilisateurdroitparametreDTO.TYPEOPERATION.ToString();
 
                     clsOperateurdroitAjout.Add(clsOperateurdroitoperateur);
 
@@ -10804,9 +11203,19 @@ namespace MgRequeteClients.API.Service
             finally
             {
                 bool OR_BOOLEEN = true;
-                if (DataSet.Tables[0].Rows[0]["SL_RESULTAT"].ToString() == "FALSE")
+                if (DataSet.Tables[0].Rows[0]["SL_RESULTAT"].ToString() == "FALSE" && DataSet.Tables[0].Rows[0]["SL_MESSAGE"].ToString() != "O")
                 {
                     OR_BOOLEEN = false;
+                }
+                if (DataSet.Tables[0].Rows[0]["SL_MESSAGE"].ToString() == "O")
+                {
+
+                    if (DataSet.Tables.Count > 0 && DataSet.Tables[0].Rows.Count > 0 && DataSet.Tables[0].Columns.Contains("SL_MESSAGE"))
+                    {
+                        DataSet.Tables[0].Rows[0]["SL_MESSAGE"] = "ECHEC, le nombre d'opérateur Admin est atteint, opération impossible !!!";
+
+                        json = JsonConvert.SerializeObject(DataSet, Formatting.Indented);
+                    }
                 }
                 _clsDonnee.pvgTerminerTransaction(!OR_BOOLEEN);
                 //clsDonnee.pvgDeConnectionBase();

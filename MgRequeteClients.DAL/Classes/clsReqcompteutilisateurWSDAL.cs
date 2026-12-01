@@ -396,6 +396,10 @@ namespace MgRequeteClients.DAL.Classes
             SqlParameter vppParamTYPEOPERATION = new SqlParameter("@TYPEOPERATION", SqlDbType.VarChar, 1);
             vppParamTYPEOPERATION.Value = clsReqcompteutilisateur.TYPEOPERATION;
 
+            SqlParameter vppParamNA_CODETYPEUTILISATEUR = new SqlParameter("@NA_CODETYPEUTILISATEUR", SqlDbType.VarChar, 4);
+            vppParamNA_CODETYPEUTILISATEUR.Value = clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR;
+            if (clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR == "") vppParamNA_CODETYPEUTILISATEUR.Value = DBNull.Value;
+
             SqlParameter vppParamCU_CODECOMPTEUTULISATEURRETOUR = new SqlParameter("@CU_CODECOMPTEUTULISATEURRETOUR", SqlDbType.VarChar, 150);
 
             //Préparation de la commande
@@ -431,7 +435,7 @@ namespace MgRequeteClients.DAL.Classes
             vppSqlCmd.Parameters.Add(vppParamCODECRYPTAGE);
             vppSqlCmd.Parameters.Add(vppParamTYPEOPERATION);
 
-
+            vppSqlCmd.Parameters.Add(vppParamNA_CODETYPEUTILISATEUR);
             vppSqlCmd.Parameters.Add(vppParamCU_CODECOMPTEUTULISATEURRETOUR);
             vppParamCU_CODECOMPTEUTULISATEURRETOUR.Direction = ParameterDirection.Output;
 
@@ -503,9 +507,12 @@ namespace MgRequeteClients.DAL.Classes
             if (clsReqcompteutilisateur.CU_CLESESSION == "") vppParamCU_CLESESSION.Value = DBNull.Value;
             SqlParameter vppParamCODECRYPTAGE = new SqlParameter("@CODECRYPTAGE", SqlDbType.VarChar, 50);
             vppParamCODECRYPTAGE.Value = clsDonnee.vogCleCryptage;
+            SqlParameter vppParamNA_CODETYPEUTILISATEUR = new SqlParameter("@NA_CODETYPEUTILISATEUR", SqlDbType.VarChar, 1);
+            vppParamNA_CODETYPEUTILISATEUR.Value = clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR;
+            if (clsReqcompteutilisateur.NA_CODETYPEUTILISATEUR == "") vppParamNA_CODETYPEUTILISATEUR.Value = DBNull.Value;
 
             //Préparation de la commande
-            this.vapRequete = "EXECUTE PC_REQCOMPTEUTILISATEUR  @CU_CODECOMPTEUTULISATEUR, @AG_CODEAGENCE, @TU_CODETYPEUTILISATEUR, @CU_NUMEROUTILISATEUR, @CU_ADRESSEGEOGRAPHIQUEUTILISATEUR, @CU_NOMUTILISATEUR, @CU_CONTACT, @CU_EMAIL, @CU_LOGIN, @CU_MOTDEPASSE, @CU_DATECREATION, @CU_DATECLOTURE, @CU_TOKEN, @PI_CODEPIECE, @CU_NUMEROPIECE, @CU_DATEPIECE, @CU_NOMBRECONNECTION, @CU_CLESESSION, @CODECRYPTAGE, 1 ";
+            this.vapRequete = "EXECUTE PC_REQCOMPTEUTILISATEUR  @CU_CODECOMPTEUTULISATEUR, @AG_CODEAGENCE, @TU_CODETYPEUTILISATEUR, @CU_NUMEROUTILISATEUR, @CU_ADRESSEGEOGRAPHIQUEUTILISATEUR, @CU_NOMUTILISATEUR, @CU_CONTACT, @CU_EMAIL, @CU_LOGIN, @CU_MOTDEPASSE, @CU_DATECREATION, @CU_DATECLOTURE, @CU_TOKEN, @PI_CODEPIECE, @CU_NUMEROPIECE, @CU_DATEPIECE, @CU_NOMBRECONNECTION, @CU_CLESESSION, @CODECRYPTAGE, 1 ,@NA_CODETYPEUTILISATEUR";
             SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
 
             //Ajout des paramètre à la commande
@@ -528,6 +535,7 @@ namespace MgRequeteClients.DAL.Classes
             vppSqlCmd.Parameters.Add(vppParamCU_NOMBRECONNECTION);
             vppSqlCmd.Parameters.Add(vppParamCU_CLESESSION);
             vppSqlCmd.Parameters.Add(vppParamCODECRYPTAGE);
+            vppSqlCmd.Parameters.Add(vppParamNA_CODETYPEUTILISATEUR);
             //Ouverture de la connection et exécution de la commande
             clsDonnee.pvgMiseAJourBaseDeDonnees(vppSqlCmd, vapNomParametre, vapValeurParametre);
         }
@@ -540,7 +548,22 @@ namespace MgRequeteClients.DAL.Classes
         {
             pvpChoixCritere(clsDonnee, vppCritere);
             //Préparation de la commande
-            this.vapRequete = "EXECUTE PC_REQCOMPTEUTILISATEUR  @CU_CODECOMPTEUTULISATEUR, @AG_CODEAGENCE, @TU_CODETYPEUTILISATEUR, '' , '' , '' , '' , '' , '' , '' , '' , '' , '' , @PI_CODEPIECE, '' , '' , '' , '' , @CODECRYPTAGE, 2 ";
+            this.vapRequete = "EXECUTE PC_REQCOMPTEUTILISATEUR  @CU_CODECOMPTEUTULISATEUR, @AG_CODEAGENCE, @TU_CODETYPEUTILISATEUR, '' , '' , '' , '' , '' , '' , '' , '' , '' , '' , @PI_CODEPIECE, '' , '' , '' , '' , @CODECRYPTAGE, 2 ,''";
+            SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+
+            //Ouverture de la connection et exécution de la commande
+            clsDonnee.pvgMiseAJourBaseDeDonnees(vppSqlCmd, vapNomParametre, vapValeurParametre);
+        }
+
+        ///<summary>Cette fonction permet de d'executer une requete DML de suppression dans la base de donnees avec ou sans critères (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
+        ///<param name=clsDonnee>Classe d'acces aux donnees</param>
+        ///<param name="vppCritere">critères de la requête scalaire</param>
+        ///<author>Home Technology</author>
+        public void pvgDeSACTIVATION(clsDonnee clsDonnee, params string[] vppCritere)
+        {
+            pvpChoixCritere3(clsDonnee, vppCritere);
+            //Préparation de la commande
+            this.vapRequete = "EXECUTE PC_REQCOMPTEUTILISATEUR  @CU_CODECOMPTEUTULISATEUR, @AG_CODEAGENCE, @TU_CODETYPEUTILISATEUR, '' , '' , '' , '' , '' , '' , '' , '' , '' , @CU_TOKEN, '', '' , '01/01/1900' , '' , '' , @CODECRYPTAGE, 6 ,'',''";
             SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
 
             //Ouverture de la connection et exécution de la commande
@@ -648,12 +671,102 @@ namespace MgRequeteClients.DAL.Classes
 
         public DataSet pvgChargerDansDataSet(clsDonnee clsDonnee, params string[] vppCritere)
         {
+            // if (clsDonnee.vogObjetConnexionLocal.CanCreateBatch == true)
+            //{
+            //    throw new InvalidOperationException("Logfile _clsDonnee.vogObjetConnexionLocal.CanCreateBatch" + " " + clsDonnee.vogObjetConnexionLocal.CanCreateBatch);
+            //}
             pvpChoixCritere1(clsDonnee, vppCritere);
             this.vapRequete = "SELECT * FROM dbo.FT_REQCOMPTEUTILISATEUR(@CODECRYPTAGE) " + this.vapCritere;
             this.vapCritere = "";
 
             var sqlCommand = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
-            return clsDonnee.pvgRemplirDataset(sqlCommand, vapNomParametre, vapValeurParametre, true);
+            DataSet dataSet = new DataSet();
+
+            // Attache les paramètres à la commande
+            if (vapNomParametre != null)
+            {
+                for (int i = 0; i < vapNomParametre.Length; i++)
+                {
+                    sqlCommand.Parameters.AddWithValue(vapNomParametre[i], vapValeurParametre[i] ?? DBNull.Value);
+                }
+            }
+
+            // Utilise Microsoft.Data.SqlClient.SqlDataAdapter
+            using (var adapter = new Microsoft.Data.SqlClient.SqlDataAdapter(sqlCommand))
+            {
+                adapter.Fill(dataSet);
+            }
+
+            return dataSet;
+
+            //return clsDonnee.pvgRemplirDataset(sqlCommand, vapNomParametre, vapValeurParametre, true);
+        }
+
+        public DataSet pvgChargerDansDataSetDesac(clsDonnee clsDonnee, params string[] vppCritere)
+        {
+            // if (clsDonnee.vogObjetConnexionLocal.CanCreateBatch == true)
+            //{
+            //    throw new InvalidOperationException("Logfile _clsDonnee.vogObjetConnexionLocal.CanCreateBatch" + " " + clsDonnee.vogObjetConnexionLocal.CanCreateBatch);
+            //}
+            pvpChoixCritere1(clsDonnee, vppCritere);
+            this.vapRequete = "SELECT * FROM dbo.FT_REQCOMPTEUTILISATEURDESAC(@CODECRYPTAGE) " + this.vapCritere;
+            this.vapCritere = "";
+
+            var sqlCommand = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+            DataSet dataSet = new DataSet();
+
+            // Attache les paramètres à la commande
+            if (vapNomParametre != null)
+            {
+                for (int i = 0; i < vapNomParametre.Length; i++)
+                {
+                    sqlCommand.Parameters.AddWithValue(vapNomParametre[i], vapValeurParametre[i] ?? DBNull.Value);
+                }
+            }
+
+            // Utilise Microsoft.Data.SqlClient.SqlDataAdapter
+            using (var adapter = new Microsoft.Data.SqlClient.SqlDataAdapter(sqlCommand))
+            {
+                adapter.Fill(dataSet);
+            }
+
+            return dataSet;
+
+            //return clsDonnee.pvgRemplirDataset(sqlCommand, vapNomParametre, vapValeurParametre, true);
+        }
+
+
+        public DataSet pvgChargerDansDataSetNature(clsDonnee clsDonnee, params string[] vppCritere)
+        {
+            // if (clsDonnee.vogObjetConnexionLocal.CanCreateBatch == true)
+            //{
+            //    throw new InvalidOperationException("Logfile _clsDonnee.vogObjetConnexionLocal.CanCreateBatch" + " " + clsDonnee.vogObjetConnexionLocal.CanCreateBatch);
+            //}
+            pvpChoixCritere1(clsDonnee, vppCritere);
+            this.vapRequete = "SELECT * FROM dbo.FT_NATUREOPERATEUR(@CODECRYPTAGE) " + this.vapCritere;
+            this.vapCritere = "";
+
+            var sqlCommand = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+            DataSet dataSet = new DataSet();
+
+            // Attache les paramètres à la commande
+            if (vapNomParametre != null)
+            {
+                for (int i = 0; i < vapNomParametre.Length; i++)
+                {
+                    sqlCommand.Parameters.AddWithValue(vapNomParametre[i], vapValeurParametre[i] ?? DBNull.Value);
+                }
+            }
+
+            // Utilise Microsoft.Data.SqlClient.SqlDataAdapter
+            using (var adapter = new Microsoft.Data.SqlClient.SqlDataAdapter(sqlCommand))
+            {
+                adapter.Fill(dataSet);
+            }
+
+            return dataSet;
+
+            //return clsDonnee.pvgRemplirDataset(sqlCommand, vapNomParametre, vapValeurParametre, true);
         }
 
         ///<summary>Cette fonction permet d'executer une requete select dans la base de donnees et de remplir un Dataset avec le resultat de la requete (Ordre Critères : CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE ) </summary>
@@ -694,7 +807,7 @@ namespace MgRequeteClients.DAL.Classes
         public DataSet pvgChargerDansDataSetPourCombo(clsDonnee clsDonnee, params string[] vppCritere)
         {
             pvpChoixCritere1(clsDonnee, vppCritere);
-            this.vapRequete = "SELECT CU_CODECOMPTEUTULISATEUR , CU_NOMUTILISATEUR FROM dbo.FT_REQCOMPTEUTILISATEUR(@CODECRYPTAGE) " + this.vapCritere;
+            this.vapRequete = "SELECT CU_CODECOMPTEUTULISATEUR , CU_NOMUTILISATEUR,NA_CODETYPEUTILISATEUR,AG_CODEAGENCE FROM dbo.FT_REQCOMPTEUTILISATEUR(@CODECRYPTAGE) " + this.vapCritere;
             this.vapCritere = "";
             SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
             return clsDonnee.pvgRemplirDataset(vppSqlCmd, vapNomParametre, vapValeurParametre, true);
@@ -768,7 +881,41 @@ namespace MgRequeteClients.DAL.Classes
 
             return clsReqcompteutilisateurs;
         }
-
+        ///<summary>Cette fonction permet de definir les critères d'une requête avec ou sans critères (Ordre Critères :CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE)</summary>
+        ///<param name="clsDonnee"> clsDonnee</param>
+        ///<param name="vppCritere">Les critères de la requète</param>
+        ///<author>Home Technologie</author>
+        public void pvpChoixCritere3(clsDonnee clsDonnee, params string[] vppCritere)
+        {
+            switch (vppCritere.Length)
+            {
+                case 0:
+                    this.vapCritere = "";
+                    vapNomParametre = new string[] { "@CODECRYPTAGE" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage };
+                    break;
+                case 1:
+                    this.vapCritere = "WHERE CU_CODECOMPTEUTULISATEUR=@CU_CODECOMPTEUTULISATEUR";
+                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@CU_CODECOMPTEUTULISATEUR" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0] };
+                    break;
+                case 2:
+                    this.vapCritere = "WHERE CU_CODECOMPTEUTULISATEUR=@CU_CODECOMPTEUTULISATEUR AND AG_CODEAGENCE=@AG_CODEAGENCE";
+                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@CU_CODECOMPTEUTULISATEUR", "@AG_CODEAGENCE" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0], vppCritere[1] };
+                    break;
+                case 3:
+                    this.vapCritere = "WHERE CU_CODECOMPTEUTULISATEUR=@CU_CODECOMPTEUTULISATEUR AND AG_CODEAGENCE=@AG_CODEAGENCE AND TU_CODETYPEUTILISATEUR=@TU_CODETYPEUTILISATEUR";
+                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@CU_CODECOMPTEUTULISATEUR", "@AG_CODEAGENCE", "@TU_CODETYPEUTILISATEUR" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0], vppCritere[1], vppCritere[2] };
+                    break;
+                case 4:
+                    this.vapCritere = "WHERE CU_CODECOMPTEUTULISATEUR=@CU_CODECOMPTEUTULISATEUR AND AG_CODEAGENCE=@AG_CODEAGENCE AND TU_CODETYPEUTILISATEUR=@TU_CODETYPEUTILISATEUR AND CU_TOKEN=@CU_TOKEN";
+                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@CU_CODECOMPTEUTULISATEUR", "@AG_CODEAGENCE", "@TU_CODETYPEUTILISATEUR", "@CU_TOKEN" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0], vppCritere[1], vppCritere[2], vppCritere[3] };
+                    break;
+            }
+        }
 
         ///<summary>Cette fonction permet de definir les critères d'une requête avec ou sans critères (Ordre Critères :CU_CODECOMPTEUTULISATEUR, AG_CODEAGENCE, TU_CODETYPEUTILISATEUR, PI_CODEPIECE)</summary>
         ///<param name="clsDonnee"> clsDonnee</param>
@@ -860,8 +1007,8 @@ namespace MgRequeteClients.DAL.Classes
                     break;
                 case 2:
                     this.vapCritere = "WHERE AG_CODEAGENCE=@AG_CODEAGENCE AND TU_CODETYPEUTILISATEUR=@TU_CODETYPEUTILISATEUR";
-                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@TU_CODETYPEUTILISATEUR" };
-                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0] };
+                    vapNomParametre = new string[] { "@CODECRYPTAGE", "@AG_CODEAGENCE", "@TU_CODETYPEUTILISATEUR" };
+                    vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0], vppCritere[1] };
                     break;
             }
         }

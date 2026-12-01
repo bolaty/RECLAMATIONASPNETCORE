@@ -11,6 +11,11 @@ namespace MgRequeteClients.DTO.BusinessObjects
         public List<clsReqcompteutilisateur> Objets { get; set; }
 
     }
+    public class RequtilisateurdroitparametreWrapper
+    {
+        public List<MgRequeteClients.DTO.BusinessObjects.clsRequtilisateurdroitparametre> Objet { get; set; }
+
+    }
     public class ObjetsEnvoiListeWrapper
     {
         public List<clsObjetEnvoiListe> Objets { get; set; }

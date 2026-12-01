@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MgRequeteClients.API.Service;
+using System.Data;
+using Microsoft.Data.SqlClient;
+using System.IO;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -11,7 +14,8 @@ namespace MgRequeteClients.API.Controller
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<AgenceController> _logger;
-
+        private readonly string connectionString = "Server=162.19.152.91;Database=dbMgRequeteClientsTestGesci;User Id=Python;Password=PYTh@n2024#;";
+        //Server=162.19.152.91,1433;Database=dbMgRequeteClientsTestGesci;User Id = Python; Password=PYTh @n2024#;
         public AgenceController(IConfiguration configuration, ILogger<AgenceController> logger)
         {
             _configuration = configuration;
@@ -23,6 +27,35 @@ namespace MgRequeteClients.API.Controller
         {
             return Ok("Test réussi");
         }
+       
+
+        [HttpGet("clients")]
+        public ActionResult<DataSet> GetClients()
+        {
+            DataSet dataSet = new DataSet();
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    connection.Open();
+
+                    string query = "SELECT CU_CODECOMPTEUTULISATEUR FROM REQCOMPTEUTILISATEUR ";
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, connection))
+                    {
+                        adapter.Fill(dataSet, "Clients");
+                    }
+                }
+
+                return Ok("il fonctionne");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Erreur : {ex.Message}");
+            }
+        }
+
 
         [HttpPost("ajouter")]
         public IActionResult AjouterAgence([FromBody] MgRequeteClients.DTO.BusinessObjects.clsAgence agence)

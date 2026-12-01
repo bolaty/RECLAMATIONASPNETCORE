@@ -8,6 +8,7 @@ using MgRequeteClients.API.Service;
 using MgRequeteClients.API.ServiceContract;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.FileProviders;
 
 
 Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", "Development");
@@ -66,8 +67,27 @@ clsDeclaration.InitialiserConfiguration(builder.Configuration);
 builder.Services.AddScoped<IwsAgence, wsAgence>();
 builder.Services.AddScoped<IRequeteClientsClasse, RequeteClientsClasse>();
 
-var app = builder.Build();
+// Ajout du service CORS global
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PolitiqueCORSLibre", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
+var app = builder.Build();
+app.UseStaticFiles(); // Pour wwwroot
+
+// Pour ton dossier personnalisé
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "FICHIERS")),
+    RequestPath = "/FICHIERS"
+});
 // 4. Middleware
 if (app.Environment.IsDevelopment())
 {
@@ -82,6 +102,9 @@ if (app.Environment.IsDevelopment())
     }
    
 }
+
+// Activation de CORS avant les contrôleurs
+app.UseCors("PolitiqueCORSLibre");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles(); // pour accéder aux fichiers statiques

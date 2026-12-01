@@ -1,0 +1,64 @@
+Voici comment installer Docker sur Mac étape par étape 👇
+
+✅ Étape 1 : Vérifie les prérequis
+Docker Desktop fonctionne sur :
+
+macOS Monterey (12.0) ou version ultérieure (Intel ou Apple Silicon).
+
+Un système de fichiers APFS.
+
+Au moins 4 Go de RAM.
+
+Tu dois aussi avoir :
+
+Un compte administrateur macOS
+
+(Facultatif) Un compte Docker Hub
+
+🧩 Étape 2 : Télécharge Docker Desktop
+👉 Va sur le site officiel :
+🔗 https://www.docker.com/products/docker-desktop/
+
+Clique sur Download for Mac (Intel ou Apple Silicon selon ta machine).
+
+Pour les Mac M1/M2/M3 ➜ Choisis Apple Chip
+
+Pour les Mac Intel ➜ Choisis Intel Chip
+
+Le fichier téléchargé sera du type .dmg.
+
+🔧 Étape 3 : Installation
+Ouvre le fichier .dmg téléchargé.
+
+Glisse l’icône Docker dans le dossier Applications.
+
+Lance Docker depuis le dossier Applications ou via Spotlight.
+
+La première fois, macOS te demandera l'autorisation : accepte.
+
+Docker démarre automatiquement en arrière-plan (tu verras l’icône 🐳 dans la barre des menus).
+
+🚀 Étape 4 : Vérifie que Docker fonctionne
+Ouvre ton terminal et tape :
+
+bash
+Copier
+Modifier
+docker --version
+Puis :
+
+bash
+Copier
+Modifier
+docker run hello-world
+Si tout fonctionne, tu verras un message confirmant que Docker est bien installé.
+
+🧪 Bonus : Teste une commande Docker
+Essaie par exemple :
+
+bash
+Copier
+Modifier
+docker pull nginx
+docker run -d -p 8080:80 nginx
+Puis ouvre ton navigateur à http://localhost:8080 → Tu verras la page d'accueil de Nginx.

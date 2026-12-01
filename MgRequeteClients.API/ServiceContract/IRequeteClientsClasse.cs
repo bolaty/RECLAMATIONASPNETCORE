@@ -4,11 +4,12 @@ namespace MgRequeteClients.API.ServiceContract
 {
     public interface IRequeteClientsClasse
     {
-       
-        
-       
+
+        List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgDeSACTIVATION(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets);
+
         MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur pvgMajUtilisateurs(List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> Objets);
 
+        List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgChargerDansDataSetNature(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets);
         
         List<MgRequeteClients.DTO.BusinessObjects.clsReqcompteutilisateur> pvgListeUtilisateurs(List<MgRequeteClients.DTO.BusinessObjects.clsObjetEnvoiListe> Objets);
 
