@@ -1,0 +1,89 @@
+﻿-- =============================================
+-- Author:		jijo
+-- ALTER date: 02/12/2026
+-- Description:	DEV-05 : option "Attribution en serie" parametrable (ecran Parametres) ;
+--              PARAMETRE ATTSE = 'O' (la fenetre d'attribution reste ouverte apres un succes) ou 'N' (comportement habituel, par defaut)
+-- =============================================
+--02/12/2026 jijo
+IF NOT EXISTS (SELECT 1 FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'ATTSE' AND SO_CODESOCIETE = '0001')
+    INSERT INTO dbo.PARAMETRE (PP_CODEPARAMETRE, SO_CODESOCIETE, PP_LIBELLE, PP_BORNEMIN, PP_BORNEMAX, PP_MONTANTMINI, PP_MONTANTMAXI, PP_TAUX, PP_MONTANT, PP_VALEUR, PL_CODENUMCOMPTE, PP_AFFICHER)
+    VALUES ('ATTSE', '0001', 'ATTRIBUTION EN SERIE : O = LA FENETRE RESTE OUVERTE APRES UNE ATTRIBUTION', 0, 0, 0, 0, 0, 0, 'N', 0, 'N');
+--02/12/2026 jijo
+GO
+
+ALTER PROCEDURE dbo.PS_REQREINITMDP_PARAM
+    @TYPEOPERATION int,                  -- 0 = lire, 1 = enregistrer
+    @CU_APPELANT   decimal(35,0),        -- compte qui appelle (doit etre ADMIN LOCAL 0002 ou ADMIN RESEAU 0003)
+    @DUREE         int,
+    @COMPLEXITE    varchar(1),
+    @URLFRONT      varchar(500), --02/12/2026 jijo
+--02/12/2026 jijo
+    @URLOPERATEUR  varchar(500),         -- lien envoye aux operateurs dans les notifications
+    @URLCLIENT     varchar(500),         -- lien envoye aux clients dans les notifications
+    @ATTSERIE      varchar(1) = NULL     -- DEV-05 : attribution en serie 'O' / 'N' (NULL = inchangee)
+--02/12/2026 jijo
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.REQCOMPTEUTILISATEUR
+                   WHERE CU_CODECOMPTEUTULISATEUR = @CU_APPELANT AND TU_CODETYPEUTILISATEUR = '0001'
+                     AND NA_CODETYPEUTILISATEUR IN ('0002', '0003') AND ISNULL(CU_ACTIF, '') <> 'N')
+    BEGIN
+        SELECT 'FALSE' AS SL_RESULTAT, 'GNE0286' AS SL_CODEMESSAGE, 'Acces refuse : reserve aux administrateurs.' AS SL_MESSAGE,
+               0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT, '' AS LIEN_OPERATEUR, '' AS LIEN_CLIENT, 'N' AS ATT_SERIE; --02/12/2026 jijo
+        RETURN;
+    END
+
+    IF @TYPEOPERATION = 1
+    BEGIN
+        IF @DUREE IS NULL OR @DUREE < 5 OR @DUREE > 1440
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'La duree doit etre comprise entre 5 et 1440 minutes.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT, '' AS LIEN_OPERATEUR, '' AS LIEN_CLIENT, 'N' AS ATT_SERIE; --02/12/2026 jijo
+            RETURN;
+        END
+        IF @COMPLEXITE NOT IN ('O', 'N')
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'Valeur de complexite invalide.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT, '' AS LIEN_OPERATEUR, '' AS LIEN_CLIENT, 'N' AS ATT_SERIE; --02/12/2026 jijo
+            RETURN;
+        END
+--02/12/2026 jijo
+        IF ISNULL(@URLOPERATEUR, '') = '' OR ISNULL(@URLCLIENT, '') = ''
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'Le lien operateurs et le lien clients sont obligatoires.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT, '' AS LIEN_OPERATEUR, '' AS LIEN_CLIENT, 'N' AS ATT_SERIE;
+            RETURN;
+        END
+        IF @ATTSERIE IS NOT NULL AND @ATTSERIE NOT IN ('O', 'N')
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'Valeur de attribution en serie invalide.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT, '' AS LIEN_OPERATEUR, '' AS LIEN_CLIENT, 'N' AS ATT_SERIE;
+            RETURN;
+        END
+--02/12/2026 jijo
+
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = CAST(@DUREE AS varchar(10)) WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001';
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = @COMPLEXITE                 WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001';
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = ISNULL(@URLFRONT, '')       WHERE PP_CODEPARAMETRE = 'MDPUF' AND SO_CODESOCIETE = '0001';
+--02/12/2026 jijo
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = @URLOPERATEUR               WHERE PP_CODEPARAMETRE = 'URLPO' AND SO_CODESOCIETE = '0001';
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = @URLCLIENT                  WHERE PP_CODEPARAMETRE = 'URLPC' AND SO_CODESOCIETE = '0001';
+        IF @ATTSERIE IS NOT NULL
+            UPDATE dbo.PARAMETRE SET PP_VALEUR = @ATTSERIE               WHERE PP_CODEPARAMETRE = 'ATTSE' AND SO_CODESOCIETE = '0001';
+--02/12/2026 jijo
+    END
+
+    SELECT 'TRUE' AS SL_RESULTAT, 'SUCCESS' AS SL_CODEMESSAGE,
+           CASE WHEN @TYPEOPERATION = 1 THEN 'Parametres enregistres.' ELSE 'OK' END AS SL_MESSAGE,
+           ISNULL((SELECT TRY_CAST(PP_VALEUR AS int) FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001'), 30) AS MDP_DUREE,
+           CASE WHEN (SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001') = 'O' THEN 'O' ELSE 'N' END AS MDP_COMPLEXE,
+           ISNULL((SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPUF' AND SO_CODESOCIETE = '0001'), '') AS MDP_URLFRONT, --02/12/2026 jijo
+--02/12/2026 jijo
+           ISNULL((SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'URLPO' AND SO_CODESOCIETE = '0001'), '') AS LIEN_OPERATEUR,
+           ISNULL((SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'URLPC' AND SO_CODESOCIETE = '0001'), '') AS LIEN_CLIENT,
+           CASE WHEN (SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'ATTSE' AND SO_CODESOCIETE = '0001') = 'O' THEN 'O' ELSE 'N' END AS ATT_SERIE;
+--02/12/2026 jijo
+END
+GO

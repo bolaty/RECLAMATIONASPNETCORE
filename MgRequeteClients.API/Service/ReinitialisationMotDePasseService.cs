@@ -23,6 +23,7 @@ namespace MgRequeteClients.API.Service
         public string MDP_URLFRONT { get; set; } = "";
         public string LIEN_OPERATEUR { get; set; } = "";  // lien envoye aux operateurs dans les notifications (DEV-04)
         public string LIEN_CLIENT { get; set; } = "";     // lien envoye aux clients dans les notifications (DEV-04)
+        public string ATT_SERIE { get; set; } = "";       // DEV-05 : attribution en serie 'O' / 'N' (la fenetre d'attribution reste ouverte apres un succes)
         public MgRequeteClients.DTO.BusinessObjects.clsResultat? clsResultat { get; set; }
     }
 
@@ -327,7 +328,7 @@ namespace MgRequeteClients.API.Service
         // ------------------------------------------------------------------ 4. ecran Parametres (admins)
 
         /// <summary>Lit (enregistrer=false) ou enregistre (enregistrer=true) les 3 parametres. Reserve aux ADMIN LOCAL / ADMIN RESEAU.</summary>
-        public clsReinitMdp Parametres(string appelant, bool enregistrer, int? duree, string complexe, string urlFront, string lienOperateur = "", string lienClient = "")
+        public clsReinitMdp Parametres(string appelant, bool enregistrer, int? duree, string complexe, string urlFront, string lienOperateur = "", string lienClient = "", string attributionSerie = "")
         {
             var rep = new clsReinitMdp();
             if (!decimal.TryParse(appelant, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal cu))
@@ -362,13 +363,21 @@ namespace MgRequeteClients.API.Service
                 if (!lienCl.EndsWith("/")) lienCl += "/";
             }
 
+            // DEV-05 : option "attribution en serie" (O ou N ; vide = inchangee)
+            string serie = (attributionSerie ?? "").Trim().ToUpperInvariant();
+            if (enregistrer && serie.Length > 0 && serie != "O" && serie != "N")
+            {
+                rep.clsResultat = Resultat(false, "Valeur invalide pour l'attribution en série.", "GNE0287");
+                return rep;
+            }
+
             try
             {
                 NouvelleConnexion();
                 _clsDonnee.pvgDemarrerTransaction();
-                DataSet ds = Proc("EXEC dbo.PS_REQREINITMDP_PARAM @TYPEOPERATION, @CU_APPELANT, @DUREE, @COMPLEXITE, @URLFRONT, @URLOPERATEUR, @URLCLIENT",
-                    new[] { "@TYPEOPERATION", "@CU_APPELANT", "@DUREE", "@COMPLEXITE", "@URLFRONT", "@URLOPERATEUR", "@URLCLIENT" },
-                    new object[] { enregistrer ? 1 : 0, cu, duree.HasValue ? duree.Value : DBNull.Value, string.IsNullOrEmpty(complexe) ? "N" : complexe, url, lienOp, lienCl });
+                DataSet ds = Proc("EXEC dbo.PS_REQREINITMDP_PARAM @TYPEOPERATION, @CU_APPELANT, @DUREE, @COMPLEXITE, @URLFRONT, @URLOPERATEUR, @URLCLIENT, @ATTSERIE",
+                    new[] { "@TYPEOPERATION", "@CU_APPELANT", "@DUREE", "@COMPLEXITE", "@URLFRONT", "@URLOPERATEUR", "@URLCLIENT", "@ATTSERIE" },
+                    new object[] { enregistrer ? 1 : 0, cu, duree.HasValue ? duree.Value : DBNull.Value, string.IsNullOrEmpty(complexe) ? "N" : complexe, url, lienOp, lienCl, (enregistrer && serie.Length > 0) ? serie : DBNull.Value });
                 DataRow r = ds.Tables[0].Rows[0];
                 bool ok = r["SL_RESULTAT"].ToString() == "TRUE";
                 _clsDonnee.pvgTerminerTransaction(!ok);
@@ -377,6 +386,7 @@ namespace MgRequeteClients.API.Service
                 rep.MDP_URLFRONT = r["MDP_URLFRONT"].ToString() ?? "";
                 rep.LIEN_OPERATEUR = r["LIEN_OPERATEUR"].ToString() ?? "";
                 rep.LIEN_CLIENT = r["LIEN_CLIENT"].ToString() ?? "";
+                rep.ATT_SERIE = r["ATT_SERIE"].ToString() ?? "N";
                 rep.clsResultat = Resultat(ok, r["SL_MESSAGE"].ToString() ?? "", r["SL_CODEMESSAGE"].ToString() ?? "");
                 if (ok && enregistrer) _logger.LogInformation("Parametres (reinitialisation du mot de passe, liens des notifications) modifies par le compte {Compte}.", cu);
                 return rep;

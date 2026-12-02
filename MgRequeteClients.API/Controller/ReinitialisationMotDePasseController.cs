@@ -87,7 +87,7 @@ namespace MgRequeteClients.API.Controller
             try
             {
                 var d = data.Objets[0];
-                var rep = Service().Parametres(d.CU_APPELANT, true, d.MDP_DUREE, d.MDP_COMPLEXE, d.MDP_URLFRONT, d.LIEN_OPERATEUR, d.LIEN_CLIENT);
+                var rep = Service().Parametres(d.CU_APPELANT, true, d.MDP_DUREE, d.MDP_COMPLEXE, d.MDP_URLFRONT, d.LIEN_OPERATEUR, d.LIEN_CLIENT, d.ATT_SERIE);
                 return Json("pvgEnregistrerParametresMotDePasseResult", new[] { rep });
             }
             catch (Exception ex)
