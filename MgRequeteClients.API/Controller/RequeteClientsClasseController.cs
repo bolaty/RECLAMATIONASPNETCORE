@@ -824,13 +824,14 @@ namespace MgRequeteClients.API.Controller
 
             try
             {
-                var service = new RequeteClientsClasse(_configuration);
-                var result = service.pvgPasswordRequest(data.Objets);
-                // Sérialiser avec Newtonsoft
-                var json = JsonConvert.SerializeObject(new { pvgPasswordRequestResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
+                // DEV-12 : le mot de passe n'est plus jamais renvoye ; on envoie un lien a usage unique (e-mail ou SMS)
+                var service = new ReinitialisationMotDePasseService(_configuration, _logger);
+                var demande = data.Objets[0];
+                var resultat = service.Demander(demande.CU_CONTACT, demande.CU_LOGIN);
+                var result = new List<clsReqcompteutilisateur> { new clsReqcompteutilisateur { clsResultat = resultat } };
+                var json = JsonConvert.SerializeObject(new { pvgPasswordRequestResult = result }, Formatting.Indented);
 
                 return Content(json, "application/json");
-                //return Ok(new { Objets = result });
             }
             catch (Exception ex)
             {

@@ -1,0 +1,207 @@
+/* =====================================================================
+   DEV-12 : reinitialisation du mot de passe par lien (e-mail ou SMS)
+   Script RELANCABLE (idempotent) : peut etre execute plusieurs fois.
+
+   Contenu :
+     1. Table REQREINITMOTDEPASSE (jetons a usage unique, stockes en empreinte SHA-256)
+     2. Trois parametres dans PARAMETRE (modifiables depuis l'ecran Parametres)
+          MDPDU = duree de validite du lien, en minutes (defaut 30)
+          MDPCX = complexite du mot de passe activee : O / N (defaut N)
+          MDPUF = adresse du front, base du lien (vide a la livraison : a renseigner)
+     3. Procedures : PS_REQREINITMDP_DEMANDE, PS_REQREINITMDP_VALIDER, PS_REQREINITMDP_PARAM
+        (requetes parametrees, aucun SQL dynamique)
+   ===================================================================== */
+
+/* ---------- 1. Table des jetons ---------- */
+IF OBJECT_ID(N'dbo.REQREINITMOTDEPASSE', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.REQREINITMOTDEPASSE
+    (
+        RM_ID                    bigint IDENTITY(1,1) NOT NULL,
+        CU_CODECOMPTEUTULISATEUR decimal(35,0)        NOT NULL,
+        RM_JETONHASH             varchar(64)          NOT NULL,   -- SHA-256 (hex) du jeton ; le jeton lui-meme n'est jamais stocke
+        RM_DATECREATION          datetime             NOT NULL CONSTRAINT DF_REQREINITMDP_CREATION DEFAULT (GETDATE()),
+        RM_DATEEXPIRATION        datetime             NOT NULL,
+        RM_DATEUTILISATION       datetime             NULL,
+        RM_STATUT                char(1)              NOT NULL CONSTRAINT DF_REQREINITMDP_STATUT DEFAULT ('E'), -- E=en attente, U=utilise, A=annule/remplace
+        CONSTRAINT PK_REQREINITMOTDEPASSE PRIMARY KEY (RM_ID)
+    );
+    CREATE UNIQUE INDEX UX_REQREINITMDP_JETONHASH ON dbo.REQREINITMOTDEPASSE (RM_JETONHASH);
+    CREATE INDEX IX_REQREINITMDP_COMPTE ON dbo.REQREINITMOTDEPASSE (CU_CODECOMPTEUTULISATEUR, RM_DATECREATION);
+END
+GO
+
+/* ---------- 2. Parametres (inseres seulement s'ils n'existent pas) ---------- */
+IF NOT EXISTS (SELECT 1 FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001')
+    INSERT INTO dbo.PARAMETRE (PP_CODEPARAMETRE, SO_CODESOCIETE, PP_LIBELLE, PP_BORNEMIN, PP_BORNEMAX, PP_MONTANTMINI, PP_MONTANTMAXI, PP_TAUX, PP_MONTANT, PP_VALEUR, PL_CODENUMCOMPTE, PP_AFFICHER)
+    VALUES ('MDPDU', '0001', 'DUREE DE VALIDITE DU LIEN DE REINITIALISATION DU MOT DE PASSE (MINUTES)', 0, 0, 0, 0, 0, 0, '30', 0, 'N');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001')
+    INSERT INTO dbo.PARAMETRE (PP_CODEPARAMETRE, SO_CODESOCIETE, PP_LIBELLE, PP_BORNEMIN, PP_BORNEMAX, PP_MONTANTMINI, PP_MONTANTMAXI, PP_TAUX, PP_MONTANT, PP_VALEUR, PL_CODENUMCOMPTE, PP_AFFICHER)
+    VALUES ('MDPCX', '0001', 'COMPLEXITE DU MOT DE PASSE ACTIVEE (O/N)', 0, 0, 0, 0, 0, 0, 'N', 0, 'N');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPUF' AND SO_CODESOCIETE = '0001')
+    INSERT INTO dbo.PARAMETRE (PP_CODEPARAMETRE, SO_CODESOCIETE, PP_LIBELLE, PP_BORNEMIN, PP_BORNEMAX, PP_MONTANTMINI, PP_MONTANTMAXI, PP_TAUX, PP_MONTANT, PP_VALEUR, PL_CODENUMCOMPTE, PP_AFFICHER)
+    VALUES ('MDPUF', '0001', 'ADRESSE DU FRONT (BASE DU LIEN DE REINITIALISATION DU MOT DE PASSE)', 0, 0, 0, 0, 0, 0, '', 0, 'N');
+GO
+
+/* ---------- 3a. Demande : trouve le compte, cree le jeton ---------- */
+IF OBJECT_ID(N'dbo.PS_REQREINITMDP_DEMANDE', N'P') IS NOT NULL DROP PROCEDURE dbo.PS_REQREINITMDP_DEMANDE;
+GO
+CREATE PROCEDURE dbo.PS_REQREINITMDP_DEMANDE
+    @CONTACT       varchar(1000),   -- e-mail OU telephone saisi
+    @LOGIN         varchar(1000),
+    @JETONHASH     varchar(64),
+    @CODECRYPTAGE  varchar(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @CU decimal(35,0), @AG varchar(25), @NOM varchar(1000), @EMAIL varchar(1000), @TEL varchar(1000),
+            @DUREE int, @NB int, @ENVOYER bit = 1;
+
+    SELECT TOP 1
+           @CU    = CU_CODECOMPTEUTULISATEUR,
+           @AG    = AG_CODEAGENCE,
+           @NOM   = CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_NOMUTILISATEUR) AS varchar(1000)),
+           @EMAIL = CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_EMAIL)          AS varchar(1000)),
+           @TEL   = CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_CONTACT)        AS varchar(1000))
+    FROM dbo.VUE_COMPTEUTILISATEUR
+    WHERE CU_ACTIF <> 'N'
+      AND CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_LOGIN) AS varchar(1000)) = @LOGIN
+      AND (   CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_CONTACT) AS varchar(1000)) = @CONTACT
+           OR CAST(DECRYPTBYPASSPHRASE(@CODECRYPTAGE, CU_EMAIL)   AS varchar(1000)) = @CONTACT);
+
+    IF @CU IS NULL
+    BEGIN
+        SELECT 'FALSE' AS SL_RESULTAT, 'GNE0284' AS SL_CODEMESSAGE, 'Compte inexistant' AS SL_MESSAGE,
+               '' AS AG_CODEAGENCE, CAST(0 AS decimal(35,0)) AS CU_CODECOMPTEUTULISATEUR, '' AS CU_NOMUTILISATEUR,
+               '' AS CU_EMAIL, '' AS CU_CONTACT, 0 AS RM_DUREEMINUTES, CAST(0 AS bit) AS RM_ENVOYER;
+        RETURN;
+    END
+
+    SELECT @DUREE = TRY_CAST(PP_VALEUR AS int) FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001';
+    IF @DUREE IS NULL OR @DUREE < 5 OR @DUREE > 1440 SET @DUREE = 30;
+
+    -- Limitation : 3 demandes maximum par compte sur 15 minutes
+    SELECT @NB = COUNT(*) FROM dbo.REQREINITMOTDEPASSE
+    WHERE CU_CODECOMPTEUTULISATEUR = @CU AND RM_DATECREATION > DATEADD(MINUTE, -15, GETDATE());
+    IF @NB >= 3
+        SET @ENVOYER = 0;
+    ELSE
+    BEGIN
+        -- les liens precedents encore en attente sont annules
+        UPDATE dbo.REQREINITMOTDEPASSE SET RM_STATUT = 'A', RM_DATEUTILISATION = GETDATE()
+        WHERE CU_CODECOMPTEUTULISATEUR = @CU AND RM_STATUT = 'E';
+
+        INSERT INTO dbo.REQREINITMOTDEPASSE (CU_CODECOMPTEUTULISATEUR, RM_JETONHASH, RM_DATECREATION, RM_DATEEXPIRATION, RM_STATUT)
+        VALUES (@CU, @JETONHASH, GETDATE(), DATEADD(MINUTE, @DUREE, GETDATE()), 'E');
+    END
+
+    SELECT 'TRUE' AS SL_RESULTAT, 'SUCCESS' AS SL_CODEMESSAGE, 'Demande enregistree' AS SL_MESSAGE,
+           @AG AS AG_CODEAGENCE, @CU AS CU_CODECOMPTEUTULISATEUR, ISNULL(@NOM, '') AS CU_NOMUTILISATEUR,
+           ISNULL(@EMAIL, '') AS CU_EMAIL, ISNULL(@TEL, '') AS CU_CONTACT, @DUREE AS RM_DUREEMINUTES, @ENVOYER AS RM_ENVOYER;
+END
+GO
+
+/* ---------- 3b. Validation du jeton / application du nouveau mot de passe ---------- */
+IF OBJECT_ID(N'dbo.PS_REQREINITMDP_VALIDER', N'P') IS NOT NULL DROP PROCEDURE dbo.PS_REQREINITMDP_VALIDER;
+GO
+CREATE PROCEDURE dbo.PS_REQREINITMDP_VALIDER
+    @JETONHASH     varchar(64),
+    @MOTDEPASSE    varchar(1000),   -- ignore si @APPLIQUER = 0
+    @APPLIQUER     bit,             -- 0 = simple verification du lien ; 1 = change le mot de passe
+    @CODECRYPTAGE  varchar(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @ID bigint, @CU decimal(35,0), @COMPLEXE varchar(1);
+
+    SELECT @COMPLEXE = CASE WHEN PP_VALEUR = 'O' THEN 'O' ELSE 'N' END
+    FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001';
+    IF @COMPLEXE IS NULL SET @COMPLEXE = 'N';
+
+    SELECT @ID = RM_ID, @CU = CU_CODECOMPTEUTULISATEUR
+    FROM dbo.REQREINITMOTDEPASSE
+    WHERE RM_JETONHASH = @JETONHASH AND RM_STATUT = 'E' AND RM_DATEEXPIRATION > GETDATE();
+
+    IF @ID IS NULL
+    BEGIN
+        SELECT 'FALSE' AS SL_RESULTAT, 'GNE0285' AS SL_CODEMESSAGE, 'Ce lien est invalide ou a expire. Veuillez refaire une demande.' AS SL_MESSAGE, @COMPLEXE AS MDP_COMPLEXE;
+        RETURN;
+    END
+
+    IF @APPLIQUER = 1
+    BEGIN
+        -- usage unique : on consomme le jeton d'abord (protege des doubles clics / appels simultanes)
+        UPDATE dbo.REQREINITMOTDEPASSE SET RM_STATUT = 'U', RM_DATEUTILISATION = GETDATE()
+        WHERE RM_ID = @ID AND RM_STATUT = 'E';
+        IF @@ROWCOUNT = 0
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0285' AS SL_CODEMESSAGE, 'Ce lien est invalide ou a expire. Veuillez refaire une demande.' AS SL_MESSAGE, @COMPLEXE AS MDP_COMPLEXE;
+            RETURN;
+        END
+
+        UPDATE dbo.REQCOMPTEUTILISATEUR
+        SET CU_MOTDEPASSE = ENCRYPTBYPASSPHRASE(@CODECRYPTAGE, @MOTDEPASSE),
+            CU_NOMBRECONNECTION = CASE WHEN ISNULL(CU_NOMBRECONNECTION, 0) = 0 THEN 1 ELSE CU_NOMBRECONNECTION END
+        WHERE CU_CODECOMPTEUTULISATEUR = @CU;
+
+        UPDATE dbo.REQREINITMOTDEPASSE SET RM_STATUT = 'A', RM_DATEUTILISATION = GETDATE()
+        WHERE CU_CODECOMPTEUTULISATEUR = @CU AND RM_STATUT = 'E';
+    END
+
+    SELECT 'TRUE' AS SL_RESULTAT, 'SUCCESS' AS SL_CODEMESSAGE,
+           CASE WHEN @APPLIQUER = 1 THEN 'Votre mot de passe a ete modifie.' ELSE 'Lien valide' END AS SL_MESSAGE,
+           @COMPLEXE AS MDP_COMPLEXE;
+END
+GO
+
+/* ---------- 3c. Parametres (lecture / ecriture) reserves aux admins local et reseau ---------- */
+IF OBJECT_ID(N'dbo.PS_REQREINITMDP_PARAM', N'P') IS NOT NULL DROP PROCEDURE dbo.PS_REQREINITMDP_PARAM;
+GO
+CREATE PROCEDURE dbo.PS_REQREINITMDP_PARAM
+    @TYPEOPERATION int,                  -- 0 = lire, 1 = enregistrer
+    @CU_APPELANT   decimal(35,0),        -- compte qui appelle (doit etre ADMIN LOCAL 0002 ou ADMIN RESEAU 0003)
+    @DUREE         int,
+    @COMPLEXITE    varchar(1),
+    @URLFRONT      varchar(500)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.REQCOMPTEUTILISATEUR
+                   WHERE CU_CODECOMPTEUTULISATEUR = @CU_APPELANT AND TU_CODETYPEUTILISATEUR = '0001'
+                     AND NA_CODETYPEUTILISATEUR IN ('0002', '0003') AND ISNULL(CU_ACTIF, '') <> 'N')
+    BEGIN
+        SELECT 'FALSE' AS SL_RESULTAT, 'GNE0286' AS SL_CODEMESSAGE, 'Acces refuse : reserve aux administrateurs.' AS SL_MESSAGE,
+               0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT;
+        RETURN;
+    END
+
+    IF @TYPEOPERATION = 1
+    BEGIN
+        IF @DUREE IS NULL OR @DUREE < 5 OR @DUREE > 1440
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'La duree doit etre comprise entre 5 et 1440 minutes.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT;
+            RETURN;
+        END
+        IF @COMPLEXITE NOT IN ('O', 'N')
+        BEGIN
+            SELECT 'FALSE' AS SL_RESULTAT, 'GNE0287' AS SL_CODEMESSAGE, 'Valeur de complexite invalide.' AS SL_MESSAGE,
+                   0 AS MDP_DUREE, 'N' AS MDP_COMPLEXE, '' AS MDP_URLFRONT;
+            RETURN;
+        END
+
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = CAST(@DUREE AS varchar(10)) WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001';
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = @COMPLEXITE                 WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001';
+        UPDATE dbo.PARAMETRE SET PP_VALEUR = ISNULL(@URLFRONT, '')       WHERE PP_CODEPARAMETRE = 'MDPUF' AND SO_CODESOCIETE = '0001';
+    END
+
+    SELECT 'TRUE' AS SL_RESULTAT, 'SUCCESS' AS SL_CODEMESSAGE,
+           CASE WHEN @TYPEOPERATION = 1 THEN 'Parametres enregistres.' ELSE 'OK' END AS SL_MESSAGE,
+           ISNULL((SELECT TRY_CAST(PP_VALEUR AS int) FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPDU' AND SO_CODESOCIETE = '0001'), 30) AS MDP_DUREE,
+           CASE WHEN (SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPCX' AND SO_CODESOCIETE = '0001') = 'O' THEN 'O' ELSE 'N' END AS MDP_COMPLEXE,
+           ISNULL((SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'MDPUF' AND SO_CODESOCIETE = '0001'), '') AS MDP_URLFRONT;
+END
+GO
