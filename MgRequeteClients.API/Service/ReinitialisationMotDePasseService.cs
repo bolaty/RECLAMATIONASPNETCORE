@@ -21,6 +21,8 @@ namespace MgRequeteClients.API.Service
         public int? MDP_DUREE { get; set; }
         public string MDP_COMPLEXE { get; set; } = "";
         public string MDP_URLFRONT { get; set; } = "";
+        public string LIEN_OPERATEUR { get; set; } = "";  // lien envoye aux operateurs dans les notifications (DEV-04)
+        public string LIEN_CLIENT { get; set; } = "";     // lien envoye aux clients dans les notifications (DEV-04)
         public MgRequeteClients.DTO.BusinessObjects.clsResultat? clsResultat { get; set; }
     }
 
@@ -312,10 +314,20 @@ namespace MgRequeteClients.API.Service
             }
         }
 
+        /// <summary>Adresse web absolue http(s), sans espace ni parametres de requete (liens des notifications).</summary>
+        private static bool LienValide(string lien)
+        {
+            return lien.Length > 0 && lien.Length <= 500
+                && Uri.TryCreate(lien, UriKind.Absolute, out Uri? u)
+                && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps)
+                && !lien.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))
+                && string.IsNullOrEmpty(u.Query) && string.IsNullOrEmpty(u.Fragment);
+        }
+
         // ------------------------------------------------------------------ 4. ecran Parametres (admins)
 
         /// <summary>Lit (enregistrer=false) ou enregistre (enregistrer=true) les 3 parametres. Reserve aux ADMIN LOCAL / ADMIN RESEAU.</summary>
-        public clsReinitMdp Parametres(string appelant, bool enregistrer, int? duree, string complexe, string urlFront)
+        public clsReinitMdp Parametres(string appelant, bool enregistrer, int? duree, string complexe, string urlFront, string lienOperateur = "", string lienClient = "")
         {
             var rep = new clsReinitMdp();
             if (!decimal.TryParse(appelant, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal cu))
@@ -336,21 +348,37 @@ namespace MgRequeteClients.API.Service
                 url = url.TrimEnd('/');
             }
 
+            // DEV-04 : liens envoyes dans les notifications (obligatoires a l'enregistrement, termines par "/" comme dans les gabarits)
+            string lienOp = (lienOperateur ?? "").Trim();
+            string lienCl = (lienClient ?? "").Trim();
+            if (enregistrer)
+            {
+                if (!LienValide(lienOp) || !LienValide(lienCl))
+                {
+                    rep.clsResultat = Resultat(false, "Le lien des opérateurs et le lien des clients doivent être des adresses web complètes, par exemple https://reclamation.exemple.com:1020/", "GNE0287");
+                    return rep;
+                }
+                if (!lienOp.EndsWith("/")) lienOp += "/";
+                if (!lienCl.EndsWith("/")) lienCl += "/";
+            }
+
             try
             {
                 NouvelleConnexion();
                 _clsDonnee.pvgDemarrerTransaction();
-                DataSet ds = Proc("EXEC dbo.PS_REQREINITMDP_PARAM @TYPEOPERATION, @CU_APPELANT, @DUREE, @COMPLEXITE, @URLFRONT",
-                    new[] { "@TYPEOPERATION", "@CU_APPELANT", "@DUREE", "@COMPLEXITE", "@URLFRONT" },
-                    new object[] { enregistrer ? 1 : 0, cu, duree.HasValue ? duree.Value : DBNull.Value, string.IsNullOrEmpty(complexe) ? "N" : complexe, url });
+                DataSet ds = Proc("EXEC dbo.PS_REQREINITMDP_PARAM @TYPEOPERATION, @CU_APPELANT, @DUREE, @COMPLEXITE, @URLFRONT, @URLOPERATEUR, @URLCLIENT",
+                    new[] { "@TYPEOPERATION", "@CU_APPELANT", "@DUREE", "@COMPLEXITE", "@URLFRONT", "@URLOPERATEUR", "@URLCLIENT" },
+                    new object[] { enregistrer ? 1 : 0, cu, duree.HasValue ? duree.Value : DBNull.Value, string.IsNullOrEmpty(complexe) ? "N" : complexe, url, lienOp, lienCl });
                 DataRow r = ds.Tables[0].Rows[0];
                 bool ok = r["SL_RESULTAT"].ToString() == "TRUE";
                 _clsDonnee.pvgTerminerTransaction(!ok);
                 rep.MDP_DUREE = Convert.ToInt32(r["MDP_DUREE"]);
                 rep.MDP_COMPLEXE = r["MDP_COMPLEXE"].ToString() ?? "N";
                 rep.MDP_URLFRONT = r["MDP_URLFRONT"].ToString() ?? "";
+                rep.LIEN_OPERATEUR = r["LIEN_OPERATEUR"].ToString() ?? "";
+                rep.LIEN_CLIENT = r["LIEN_CLIENT"].ToString() ?? "";
                 rep.clsResultat = Resultat(ok, r["SL_MESSAGE"].ToString() ?? "", r["SL_CODEMESSAGE"].ToString() ?? "");
-                if (ok && enregistrer) _logger.LogInformation("DEV-12 : parametres de reinitialisation modifies par le compte {Compte}.", cu);
+                if (ok && enregistrer) _logger.LogInformation("Parametres (reinitialisation du mot de passe, liens des notifications) modifies par le compte {Compte}.", cu);
                 return rep;
             }
             catch (Exception ex)
