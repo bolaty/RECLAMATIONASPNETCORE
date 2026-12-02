@@ -778,7 +778,7 @@ namespace MgRequeteClients.API.Service
                             clientSmtp.EnableSsl = true;
 
                             // Envoi de l'e-mail
-                            clientSmtp.Send(message);
+                            clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
 
                         }
 
@@ -2585,7 +2585,7 @@ namespace MgRequeteClients.API.Service
                                 clientSmtp.EnableSsl = true;
 
                                 // Envoi de l'e-mail
-                                clientSmtp.Send(message);
+                                clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
 
                             }
                         }
@@ -3124,7 +3124,7 @@ namespace MgRequeteClients.API.Service
                                 clientSmtp.EnableSsl = true;
 
                                 // Envoi de l'e-mail
-                                clientSmtp.Send(message);
+                                clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
                                 // ------------------------------------------------------------ notif email
                                 //}
                             }
@@ -3274,7 +3274,7 @@ namespace MgRequeteClients.API.Service
                     clientSmtp.EnableSsl = true;
 
                     // Envoi de l'e-mail
-                    clientSmtp.Send(message);
+                    clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
 
                     clsEnvoiEmailDTOR.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();;
                     clsEnvoiEmailDTOR.clsResultat.SL_CODEMESSAGE = "00";
@@ -6134,7 +6134,7 @@ namespace MgRequeteClients.API.Service
                                 clientSmtp.EnableSsl = true;
 
                                 // Envoi de l'e-mail
-                                clientSmtp.Send(message);
+                                clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
 
                             }
                         }
@@ -8180,7 +8180,7 @@ namespace MgRequeteClients.API.Service
                                         clientSmtp.EnableSsl = true;
 
                                         // Envoi de l'e-mail
-                                        clientSmtp.Send(message);
+                                        clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
                                     }
                                     else
                                     {
@@ -8717,7 +8717,7 @@ namespace MgRequeteClients.API.Service
                                     clientSmtp.EnableSsl = true;
 
                                     // Envoi de l'e-mail
-                                    clientSmtp.Send(message);
+                                    clsEnvoiNotification.EnvoyerEmailEnArrierePlan(clientSmtp, message); //DEV-10 : envoi en arriere-plan (delai max 15 s)
 
 
                                 }

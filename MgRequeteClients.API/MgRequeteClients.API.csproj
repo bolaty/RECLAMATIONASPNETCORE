@@ -28,6 +28,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- DEV-10 : configuration du journal log4net, copiee a cote de l'application -->
+    <None Update="log4net.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\MgRequeteClients.BLL\MgRequeteClients.BLL.csproj" />
     <ProjectReference Include="..\MgRequeteClients.BOJ\MgRequeteClients.BOJ.csproj" />
     <ProjectReference Include="..\MgRequeteClients.DTO\MgRequeteClients.DTO.csproj" />

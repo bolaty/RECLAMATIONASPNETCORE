@@ -15,6 +15,9 @@ Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", "Development");
 
 var builder = WebApplication.CreateBuilder(args); //pour docker
 
+// DEV-10 : activation du journal log4net (Logs/mg-requeteclients.log). Avant, log4net n'etait pas configure : rien n'etait ecrit.
+log4net.Config.XmlConfigurator.Configure(log4net.LogManager.GetRepository(System.Reflection.Assembly.GetEntryAssembly()!), new FileInfo(Path.Combine(AppContext.BaseDirectory, "log4net.config")));
+
 // 1. Charger la configuration
 var configuration = builder.Configuration;
 

@@ -249,7 +249,7 @@ namespace MgRequeteClients.API.Service
                 UseDefaultCredentials = false,
                 Credentials = new NetworkCredential(expediteur, motDePasseExpediteur),
                 EnableSsl = true,
-                Timeout = 20000
+                Timeout = 15000 // DEV-10 : meme delai maximal que les autres e-mails
             };
             smtp.Send(message);
         }

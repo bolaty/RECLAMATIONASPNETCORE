@@ -277,7 +277,8 @@ namespace MgRequeteClients.BLL.Classes
                     //--Preparation d'appel de l'apisms et mise a jour de sms
                     //--appel de l'api sms
                     if (Objet[0].SL_RESULTAT != "TRUE") return Objet[0];
-                    clsParamss = clsAppelServiceWebNew.excecuteServiceWeb(clsParams, Objet, "post", MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS).ToList();
+                    clsAppelServiceWebNew.EnvoyerEnArrierePlan(Objet, MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS, "SMS"); //DEV-10 : on n'attend plus l'API SMS
+                    clsParamss = new List<clsParams> { new clsParams { SL_RESULTAT = "TRUE", SL_CODEMESSAGE = "SUCCESS", SL_MESSAGE = "SMS transmis pour envoi" } }; //DEV-10
                     if (clsParamss.Count > 0)
                     {
                         //--mise a jour du statut de sms 
@@ -365,7 +366,8 @@ namespace MgRequeteClients.BLL.Classes
                     //--Preparation d'appel de l'apisms et mise a jour de sms
                     //--appel de l'api sms
                     if (Objet[0].SL_RESULTAT != "TRUE") return Objet[0];
-                    clsParamss = clsAppelServiceWebNew.excecuteServiceWeb(clsParams, Objet, "post", MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS).ToList();
+                    clsAppelServiceWebNew.EnvoyerEnArrierePlan(Objet, MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS, "SMS"); //DEV-10 : on n'attend plus l'API SMS
+                    clsParamss = new List<clsParams> { new clsParams { SL_RESULTAT = "TRUE", SL_CODEMESSAGE = "SUCCESS", SL_MESSAGE = "SMS transmis pour envoi" } }; //DEV-10
                     if (clsParamss.Count > 0)
                     {
                         //--mise a jour du statut de sms 
@@ -583,7 +585,8 @@ namespace MgRequeteClients.BLL.Classes
                         //--appel de l'api sms
                         if (Objet[0].SL_RESULTAT != "TRUE") return Objet[0];
                         SMSTEXT = Objet[0].SMSTEXT;
-                        clsParamss = clsAppelServiceWebNew.excecuteServiceWeb(clsParams, Objet, "post", MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS).ToList();
+                        clsAppelServiceWebNew.EnvoyerEnArrierePlan(Objet, MgRequeteClients.Tools.Classes.clsDeclaration.URL_ADRESSE_API_SMS, "SMS"); //DEV-10 : on n'attend plus l'API SMS
+                    clsParamss = new List<clsParams> { new clsParams { SL_RESULTAT = "TRUE", SL_CODEMESSAGE = "SUCCESS", SL_MESSAGE = "SMS transmis pour envoi" } }; //DEV-10
                         if (clsParamss.Count > 0)
                         {
                             clsParamss[0].SMSTEXT = SMSTEXT;

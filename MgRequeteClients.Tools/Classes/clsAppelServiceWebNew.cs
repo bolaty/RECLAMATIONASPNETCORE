@@ -14,7 +14,34 @@ namespace MgRequeteClients.Tools.Classes
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
-        private static readonly HttpClient httpClient = new HttpClient();
+        // DEV-10 : delai maximal d'un appel (avant : 100 s par defaut ; une API injoignable bloquait l'utilisateur ~21 s)
+        private static readonly HttpClient httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+
+        /// <summary>
+        /// DEV-10 : envoie la requete HTTP POST en tache de fond et rend la main immediatement
+        /// (l'utilisateur n'attend plus l'API). Le contenu est serialise tout de suite ; un echec est seulement journalise.
+        /// </summary>
+        public static void EnvoyerEnArrierePlan<T>(T objet, string url, string description)
+        {
+            string json;
+            try { json = JsonConvert.SerializeObject(new { Objet = objet }); }
+            catch (Exception ex) { Log.Error("Envoi en arriere-plan impossible (" + description + ") : ", ex); return; }
+
+            Task.Run(async () =>
+            {
+                try
+                {
+                    using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                    using var response = await httpClient.PostAsync(url, content).ConfigureAwait(false);
+                    if (!response.IsSuccessStatusCode)
+                        Log.Error($"Envoi en arriere-plan ({description}) : HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Envoi en arriere-plan en echec (" + description + ") : ", ex);
+                }
+            });
+        }
 
         public static IList<K> excecuteServiceWeb<K, T>(K data, T Objet, string method, string url)
         {
