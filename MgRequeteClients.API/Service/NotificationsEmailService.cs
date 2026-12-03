@@ -235,7 +235,7 @@ namespace MgRequeteClients.API.Service
         // ------------------------------------------------------------------ expediteur et envoi
 
         /// <summary>Adresse d'expedition de l'agence ; a defaut (agence sans e-mail, ex. nouvelles agences) celle de l'agence de reference.</summary>
-        private static (string Adresse, string MotDePasse) Expediteur(clsDonnee d, string agence)
+        public static (string Adresse, string MotDePasse) Expediteur(clsDonnee d, string agence) //03/12/2026 jijo DEV-11 : private -> public (utilise aussi par les anciens envois)
         {
             const string sql = "SELECT CAST(DECRYPTBYPASSPHRASE(@K, AG_EMAIL) AS varchar(150)) AS ADRESSE, CAST(DECRYPTBYPASSPHRASE(@K, AG_EMAILMOTDEPASSE) AS varchar(150)) AS MDP FROM dbo.AGENCE ";
             foreach (string filtre in new[] { "WHERE AG_CODEAGENCE = @A", "WHERE AG_REFERENCE = 'O' ORDER BY AG_CODEAGENCE" })
@@ -248,6 +248,12 @@ namespace MgRequeteClients.API.Service
                 }
             }
             return ("", "");
+        }
+
+        /// <summary>03/12/2026 jijo DEV-11 : adresse d'expedition jamais vide. Une adresse vide faisait lever "The value cannot be an empty string. (Parameter 'from')" a la construction du MailMessage et annulait toute l'operation (ex. creation d'un operateur d'une agence sans e-mail) ; l'envoi echoue alors seulement en arriere-plan (journalise).</summary>
+        public static string AdresseOuNeutre(string adresse)
+        {
+            return string.IsNullOrWhiteSpace(adresse) ? "noreply@invalid.local" : adresse;
         }
 
         /// <summary>Envoie les e-mails en arriere-plan (ou les journalise seulement si Notifications:Simulation = true).</summary>

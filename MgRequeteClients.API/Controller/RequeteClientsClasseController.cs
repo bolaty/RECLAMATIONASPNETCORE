@@ -17,14 +17,42 @@ namespace MgRequeteClients.API.Controller
         private readonly IConfiguration _configuration;
         private readonly ILogger<RequeteClientsClasseController> _logger;
         private readonly IWebHostEnvironment _env;
+        private readonly SessionApiService _sessions; //03/12/2026 jijo  DEV-11 (limite 1) : sessions de l'API
 
         
-        public RequeteClientsClasseController(IConfiguration configuration, ILogger<RequeteClientsClasseController> logger, IWebHostEnvironment env)
+        public RequeteClientsClasseController(IConfiguration configuration, ILogger<RequeteClientsClasseController> logger, IWebHostEnvironment env, SessionApiService sessions)
         {
             _configuration = configuration;
             _logger = logger;
             _env = env;
+            _sessions = sessions; //03/12/2026 jijo
         }
+
+        //03/12/2026 jijo debut
+        /// <summary>
+        /// DEV-11 (limite 1) : droits verifies cote serveur pour la creation / modification des comptes (jusqu'ici seulement masques dans l'ecran).
+        /// Compte operateur (type 0001) : droit 7 « creation d'un operateur ». Compte client (type 0002) : droit 8 « creation d'un client »,
+        /// sauf un client qui modifie son propre compte. Pour un compte existant le type est relu en base (celui du corps de la requete n'est pas cru).
+        /// </summary>
+        private string? ControlerDroitsComptes(IEnumerable<clsReqcompteutilisateur> objets)
+        {
+            foreach (var o in objets)
+            {
+                bool codeValide = decimal.TryParse(o.CU_CODECOMPTEUTULISATEUR, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal cible);
+                string? typeCible = codeValide ? _sessions.TypeCompte(cible) : null;
+                typeCible ??= o.TU_CODETYPEUTILISATEUR;
+                bool operateur = typeCible == "0001";
+                int droit = operateur ? 7 : 8;
+                string message = operateur
+                    ? "Accès refusé : vous n'avez pas le droit « création d'un opérateur »."
+                    : "Accès refusé : vous n'avez pas le droit « création d'un client ».";
+                string? refus = AuthApi.Verifier(HttpContext, _sessions, "pvgMajUtilisateurs", cu =>
+                    _sessions.PossedeDroit(cu, droit) || (!operateur && codeValide && cu == cible), message);
+                if (refus != null) return refus;
+            }
+            return null;
+        }
+        //03/12/2026 jijo fin
 
         public class ObjetsWrapper<T>
         {
@@ -41,6 +69,11 @@ namespace MgRequeteClients.API.Controller
             {
                 return BadRequest("La liste des utilisateurs est vide.");
             }
+
+            //03/12/2026 jijo
+            string? refusDroit = ControlerDroitsComptes(input.Objets);
+            if (refusDroit != null) return Content(AuthApi.RefusResultat("pvgMajUtilisateursResult", refusDroit), "application/json");
+            //03/12/2026 jijo
 
             try
             {
@@ -330,6 +363,15 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgLogin(data.Objets);
+                //03/12/2026 jijo debut
+                // DEV-11 (limite 1) : connexion reussie -> ouverture d'une session ; le jeton est renvoye une seule fois, dans CU_CLESESSION
+                if (_sessions.Mode != ModeAuth.Off)
+                {
+                    var ouvert = result?.FirstOrDefault(r => r.clsResultat != null && r.clsResultat.SL_RESULTAT == "TRUE" && !string.IsNullOrEmpty(r.CU_CODECOMPTEUTULISATEUR));
+                    if (ouvert != null)
+                        ouvert.CU_CLESESSION = _sessions.Creer(ouvert.CU_CODECOMPTEUTULISATEUR, HttpContext.Connection.RemoteIpAddress?.ToString()) ?? "";
+                }
+                //03/12/2026 jijo fin
                 // Sérialiser avec Newtonsoft
                 var json = JsonConvert.SerializeObject(new { pvgLoginResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 
@@ -341,6 +383,17 @@ namespace MgRequeteClients.API.Controller
                 return StatusCode(500, $"Erreur serveur : {ex.Message}");
             }
         }
+
+        //03/12/2026 jijo debut
+        /// <summary>DEV-11 (limite 1) : deconnexion = fermeture de la session cote serveur (le jeton ne sert plus).</summary>
+        [HttpPost("pvgDeconnexion")]
+        public IActionResult pvgDeconnexion()
+        {
+            string? jeton = AuthApi.Jeton(HttpContext);
+            if (jeton != null) _sessions.Fermer(jeton);
+            return Content("{\"pvgDeconnexionResult\":true}", "application/json");
+        }
+        //03/12/2026 jijo fin
 
         [HttpPost("pvgUpdateFirstconnexion")]
         public ActionResult<List<clsReqcompteutilisateur>> UpdateFirstConnexion([FromBody] clsParametreglobale request)
@@ -1486,6 +1539,13 @@ namespace MgRequeteClients.API.Controller
         {
             if (data?.Objet == null || data.Objet.Count == 0)
                 return BadRequest("Paramètre Objets manquant ou vide.");
+
+            //03/12/2026 jijo debut
+            // DEV-11 (limite 1) : attribuer des droits exige le droit 7 « creation d'un operateur » (verifie cote serveur)
+            string? refusDroit = AuthApi.Verifier(HttpContext, _sessions, "pvgAjouterdroitOperateur", cu => _sessions.PossedeDroit(cu, 7),
+                "Accès refusé : vous n'avez pas le droit « création d'un opérateur », nécessaire pour attribuer des droits.");
+            if (refusDroit != null) return AuthApi.RefusTable(refusDroit);
+            //03/12/2026 jijo fin
 
             try
             {

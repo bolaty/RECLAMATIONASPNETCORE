@@ -69,7 +69,7 @@ namespace MgRequeteClients.API.Controller
             if (data?.Objets == null || data.Objets.Count == 0) return BadRequest("Paramètre Objets manquant ou vide.");
             try
             {
-                var rep = Service().Parametres(data.Objets[0].CU_APPELANT, false, null, "", "");
+                var rep = Service().Parametres(AuthApi.Appelant(HttpContext, data.Objets[0].CU_APPELANT), false, null, "", ""); //03/12/2026 jijo  DEV-11 : le compte vient de la session, plus du navigateur
                 return Json("pvgChargerParametresMotDePasseResult", new[] { rep });
             }
             catch (Exception ex)
@@ -87,7 +87,7 @@ namespace MgRequeteClients.API.Controller
             try
             {
                 var d = data.Objets[0];
-                var rep = Service().Parametres(d.CU_APPELANT, true, d.MDP_DUREE, d.MDP_COMPLEXE, d.MDP_URLFRONT, d.LIEN_OPERATEUR, d.LIEN_CLIENT, d.ATT_SERIE);
+                var rep = Service().Parametres(AuthApi.Appelant(HttpContext, d.CU_APPELANT), true, d.MDP_DUREE, d.MDP_COMPLEXE, d.MDP_URLFRONT, d.LIEN_OPERATEUR, d.LIEN_CLIENT, d.ATT_SERIE);
                 return Json("pvgEnregistrerParametresMotDePasseResult", new[] { rep });
             }
             catch (Exception ex)

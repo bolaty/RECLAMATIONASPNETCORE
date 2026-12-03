@@ -732,6 +732,8 @@ namespace MgRequeteClients.API.Service
                             int portSmtp = 587;
                             string adresseEmail = AG_EMAIL;//"bolatykouassieuloge@gmail.com";
                             string motDePasse = AG_EMAILMOTDEPASSE;//"nffncgqonuuildmc";
+                            //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                            if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, clsReqcompteutilisateurBOJ.AG_CODEAGENCE); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
 
                             // Destinataire et contenu de l'e-mail
                             string destinataire = clsReqcompteutilisateurBOJ.CU_EMAIL;// "technicosup@mgdigitalplus.com";
@@ -769,7 +771,7 @@ namespace MgRequeteClients.API.Service
 
 
                             // Création de l'objet MailMessage
-                            MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                            MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                             // Création de l'objet SmtpClient
                             SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -2590,6 +2592,8 @@ namespace MgRequeteClients.API.Service
                                 int portSmtp = 587;
                                 string adresseEmail = AG_EMAIL;//"bolatykouassieuloge@gmail.com";
                                 string motDePasse = AG_EMAILMOTDEPASSE;//"nffncgqonuuildmc";
+                                //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                                if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, clsReqcompteutilisateurDTOR.AG_CODEAGENCE); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
 
                                 // Destinataire et contenu de l'e-mail
                                 string destinataire = clsReqcompteutilisateurDTOR.CU_EMAIL;// "technicosup@mgdigitalplus.com";
@@ -2597,7 +2601,7 @@ namespace MgRequeteClients.API.Service
                                 string corpsMessage = clsParams.SMSTEXT;// "De la " + AG_RAISONSOCIAL + ", votre requête est prise en compte sous la description : " + clsReqrequeteBOJ.RQ_DESCRIPTIONREQUETE + ",son statut est disponible via le lien http://51.210.111.16:1011 login : " + clsReqcompteutilisateurDTOR.CU_LOGIN + " Mot de passe : " + clsReqcompteutilisateurDTOR.CU_MOTDEPASSE;
 
                                 // Création de l'objet MailMessage
-                                MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                                MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                                 // Création de l'objet SmtpClient
                                 SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -3109,6 +3113,8 @@ namespace MgRequeteClients.API.Service
                                 int portSmtp = 587;
                                 string adresseEmail = AG_EMAIL;//"bolatykouassieuloge@gmail.com";
                                 string motDePasse = AG_EMAILMOTDEPASSE;//"nffncgqonuuildmc";
+                                //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                                if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, clsReqcompteutilisateur.AG_CODEAGENCE); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
 
                                 // Destinataire et contenu de l'e-mail
                                 string destinataire = clsReqcompteutilisateur.CU_EMAIL;// "technicosup@mgdigitalplus.com";
@@ -3136,7 +3142,7 @@ namespace MgRequeteClients.API.Service
                                 }
 
                                 // Création de l'objet MailMessage
-                                MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                                MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                                 // Création de l'objet SmtpClient
                                 SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -3279,6 +3285,8 @@ namespace MgRequeteClients.API.Service
                     int portSmtp = 587;
                     string adresseEmail = AG_EMAIL;//"bolatykouassieuloge@gmail.com";
                     string motDePasse = AG_EMAILMOTDEPASSE;//"nffncgqonuuildmc";
+                    //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                    if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, "1000"); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
 
                     // Destinataire et contenu de l'e-mail
                     string destinataire = AG_EMAIL_RESPO; // "jeanjoblisse@gmail.com"; // preciser l'email de l'agent responsable;
@@ -3286,7 +3294,7 @@ namespace MgRequeteClients.API.Service
                     string corpsMessage = "M./Mme " + clsEnvoiEmail.EE_NOM + " " + clsEnvoiEmail.EE_PRENOMS + " a soumis(e) la requête suivante: " + clsEnvoiEmail.EE_OBSERVATION + ", le " + clsEnvoiEmail.EE_DATEEMISSION + ". Ses coordonnées sont les suivant:\nEmail: " + clsEnvoiEmail.EE_EMAIL + "\nNuméro téléphone: " + clsEnvoiEmail.EE_NUMTELEPHONE + "\nNuméro de compte:" + clsEnvoiEmail.EE_NUMCOMPTE;
 
                     // Création de l'objet MailMessage
-                    MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                    MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                     // Création de l'objet SmtpClient
                     SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -6155,6 +6163,8 @@ namespace MgRequeteClients.API.Service
                                 int portSmtp = 587;
                                 string adresseEmail = AG_EMAIL;//"bolatykouassieuloge@gmail.com";
                                 string motDePasse = AG_EMAILMOTDEPASSE;//"nffncgqonuuildmc";
+                                //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                                if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, clsReqcompteutilisateurDTOR.AG_CODEAGENCE); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
 
                                 // Destinataire et contenu de l'e-mail
                                 string destinataire = clsReqcompteutilisateurDTOR.CU_EMAIL;// "technicosup@mgdigitalplus.com";
@@ -6162,7 +6172,7 @@ namespace MgRequeteClients.API.Service
                                 string corpsMessage = clsParams.SMSTEXT;// "De la " + AG_RAISONSOCIAL + ", Une nouvelle sur une réclamation vous est attribuée,son statut est disponible via le lien http://51.210.111.16:1011 login : " + clsReqcompteutilisateurDTOR.CU_LOGIN + " Mot de passe : " + clsReqcompteutilisateurDTOR.CU_MOTDEPASSE;
 
                                 // Création de l'objet MailMessage
-                                MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                                MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                                 // Création de l'objet SmtpClient
                                 SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -8222,6 +8232,8 @@ namespace MgRequeteClients.API.Service
                                         int portSmtp = 587;
                                         string adresseEmail = AG_EMAIL;// "bolatykouassieuloge@gmail.com";
                                         string motDePasse = AG_EMAILMOTDEPASSE;// "nffncgqonuuildmc";
+                                        //03/12/2026 jijo DEV-11 : agence sans e-mail d'expedition (ex. nouvelles agences) -> repli sur l'agence de reference
+                                        if (string.IsNullOrWhiteSpace(adresseEmail) || string.IsNullOrWhiteSpace(motDePasse)) { var expediteurRepli = NotificationsEmailService.Expediteur(_clsDonnee, clsReqcompteutilisateurDTOR.AG_CODEAGENCE); adresseEmail = expediteurRepli.Adresse; motDePasse = expediteurRepli.MotDePasse; } //03/12/2026 jijo
                                                                                //string SL_MESSAGECLIENT = "";// "nffncgqonuuildmc";
                                                                                // Destinataire et contenu de l'e-mail
                                         string destinataire = CL_CONTACT;// "technicosup@mgdigitalplus.com";
@@ -8229,7 +8241,7 @@ namespace MgRequeteClients.API.Service
 
 
                                         // Création de l'objet MailMessage
-                                        MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                                        MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                                         // Création de l'objet SmtpClient
                                         SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);
@@ -8766,7 +8778,7 @@ namespace MgRequeteClients.API.Service
                                     string corpsMessage = "Merci de recevoir votre code de validation : " + clsReqmotdepasseoublierDTOR.MO_CODEVALIDATION;// SL_MESSAGECLIENT;//clsMiccomptewebmotpasseoublieListe[0].SL_MESSAGECLIENT;
 
                                     // Création de l'objet MailMessage
-                                    MailMessage message = new MailMessage(adresseEmail, destinataire, sujet, corpsMessage);
+                                    MailMessage message = new MailMessage(NotificationsEmailService.AdresseOuNeutre(adresseEmail), destinataire, sujet, corpsMessage); //03/12/2026 jijo DEV-11
 
                                     // Création de l'objet SmtpClient
                                     SmtpClient clientSmtp = new SmtpClient(smtpServeur, portSmtp);

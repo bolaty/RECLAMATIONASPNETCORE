@@ -834,6 +834,19 @@ namespace MgRequeteClients.DAL.Classes
         }
 
 
+        /// <summary>
+        /// 03/12/2026 jijo DEV-11 : nombre de comptes operateurs actifs qui detiennent a la fois le droit 3 (MN_OPERATEUR) et le droit 7 (OP_CREATION_OPERATEUR),
+        /// c'est-a-dire capables de gerer les operateurs et leurs droits. Sert de garde-fou anti-verrouillage.
+        /// </summary>
+        public int pvgNombreGestionnairesDroits(clsDonnee clsDonnee)
+        {
+            this.vapRequete = "SELECT COUNT(*) FROM dbo.REQCOMPTEUTILISATEUR U WHERE U.TU_CODETYPEUTILISATEUR = '0001' AND U.CU_ACTIF = 'O' " +
+                "AND EXISTS (SELECT 1 FROM dbo.REQUTILISATEURDROIT D WHERE D.CU_CODECOMPTEUTULISATEUR = U.CU_CODECOMPTEUTULISATEUR AND D.DP_CODEDROITCOMPTEUTULISATEUR = 3) " +
+                "AND EXISTS (SELECT 1 FROM dbo.REQUTILISATEURDROIT D WHERE D.CU_CODECOMPTEUTULISATEUR = U.CU_CODECOMPTEUTULISATEUR AND D.DP_CODEDROITCOMPTEUTULISATEUR = 7)";
+            SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
+            return Convert.ToInt32(vppSqlCmd.ExecuteScalar());
+        }
+
         ///<summary>Cette fonction permet de d'executer une requete DML de suppression dans la base de donnees avec ou sans critères (Ordre Critères : RQ_CODEREQUETE, TR_CODETYEREQUETE, CU_CODECOMPTEUTULISATEUR, MC_CODEMODECOLLETE, CU_CODECOMPTEUTULISATEURAGENTENCHARGE, RQ_CODEREQUETERELANCEE, RS_CODESTATUTRECEVABILITE, NS_CODENIVEAUSATISFACTION ) </summary>
 		///<param name=clsDonnee>Classe d'acces aux donnees</param>
 		///<param name="vppCritere">critères de la requête scalaire</param>

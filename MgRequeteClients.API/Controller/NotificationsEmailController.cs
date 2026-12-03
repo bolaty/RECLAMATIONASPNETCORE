@@ -34,7 +34,7 @@ namespace MgRequeteClients.API.Controller
             if (data?.Objets == null || data.Objets.Count == 0) return BadRequest("Paramètre Objets manquant ou vide.");
             try
             {
-                var rep = new NotificationsEmailService(_configuration).Parametres(data.Objets[0].CU_APPELANT, false, null);
+                var rep = new NotificationsEmailService(_configuration).Parametres(AuthApi.Appelant(HttpContext, data.Objets[0].CU_APPELANT), false, null); //03/12/2026 jijo  DEV-11 : le compte vient de la session, plus du navigateur
                 return Json("pvgChargerParametresNotificationsResult", new[] { rep });
             }
             catch (Exception ex)
@@ -52,7 +52,7 @@ namespace MgRequeteClients.API.Controller
             try
             {
                 var d = data.Objets[0];
-                var rep = new NotificationsEmailService(_configuration).Parametres(d.CU_APPELANT, true, d);
+                var rep = new NotificationsEmailService(_configuration).Parametres(AuthApi.Appelant(HttpContext, d.CU_APPELANT), true, d); //03/12/2026 jijo  DEV-11 : le compte vient de la session, plus du navigateur
                 return Json("pvgEnregistrerParametresNotificationsResult", new[] { rep });
             }
             catch (Exception ex)

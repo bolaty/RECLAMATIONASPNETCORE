@@ -302,6 +302,7 @@ namespace MgRequeteClients.BLL.Classes
             }
             if (testresponse != "O")
             {
+                int gestionnairesAvant = clsReqrequeteWSDAL.pvgNombreGestionnairesDroits(clsDonnee); //03/12/2026 jijo DEV-11
                 if (clsRequtilisateurdroitparametreAjout.Count > 0)
                     clsReqrequeteWSDAL.pvgDeleteDroit(clsDonnee, clsRequtilisateurdroitparametreAjout[0].CU_CODECOMPTEUTULISATEUR);
 
@@ -312,6 +313,14 @@ namespace MgRequeteClients.BLL.Classes
                         clsReqrequeteWSDAL.pvgInsertDroitOperateur(clsDonnee, clsRequtilisateurdroitparametreAjout[Idx]);
                     }
                 }
+                //03/12/2026 jijo DEV-11 : garde-fou anti-verrouillage. Les droits ne dependent plus du type (Admin local/reseau) : si cette modification retirait les droits
+                //"consultation du menu operateur" + "creation d'un operateur" au dernier compte actif qui les detenait, plus personne ne pourrait gerer les droits -> refus (transaction annulee)
+                //03/12/2026 jijo debut
+                if (gestionnairesAvant > 0 && clsReqrequeteWSDAL.pvgNombreGestionnairesDroits(clsDonnee) == 0)
+                {
+                    throw new Exception("ECHEC, au moins un compte opérateur actif doit conserver les droits « consultation du menu opérateur » et « création d'un opérateur » : sans cela plus personne ne pourrait gérer les droits.");
+                }
+                //03/12/2026 jijo fin
             }
             else
             {

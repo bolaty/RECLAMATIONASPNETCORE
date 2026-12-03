@@ -71,6 +71,7 @@ builder.Services.AddScoped<IwsAgence, wsAgence>();
 builder.Services.AddScoped<IRequeteClientsClasse, RequeteClientsClasse>();
 //03/12/2026 jijo
 builder.Services.AddHostedService<RelanceAutomatiqueService>(); // DEV-07 : relances automatiques des etapes en retard (desactivees par defaut, reglage dans Parametres)
+builder.Services.AddSingleton<SessionApiService>(); // DEV-11 (limite 1) : sessions de l'API (jeton a la connexion, table REQSESSIONAPI)
 //03/12/2026 jijo
 
 // Ajout du service CORS global
@@ -78,6 +79,18 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("PolitiqueCORSLibre", policy =>
     {
+        //03/12/2026 jijo debut
+        // DEV-11 (limite 1) : si Auth:OriginesAutorisees est renseigne (liste, ou texte separe par des virgules), seules ces adresses du front
+        // peuvent appeler l'API depuis un navigateur ; vide = toutes les origines, comme avant.
+        var originesAutorisees = builder.Configuration.GetSection("Auth:OriginesAutorisees").GetChildren()
+            .Select(c => c.Value).Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!.Trim().TrimEnd('/')).ToList();
+        string? originesBrutes = builder.Configuration["Auth:OriginesAutorisees"];
+        if (originesAutorisees.Count == 0 && !string.IsNullOrWhiteSpace(originesBrutes))
+            originesAutorisees = originesBrutes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(v => v.TrimEnd('/')).ToList();
+        if (originesAutorisees.Count > 0)
+            policy.WithOrigins(originesAutorisees.ToArray()).AllowAnyHeader().AllowAnyMethod();
+        else
+        //03/12/2026 jijo fin
         policy.AllowAnyOrigin()
               .AllowAnyHeader()
               .AllowAnyMethod();
@@ -111,6 +124,9 @@ if (app.Environment.IsDevelopment())
 
 // Activation de CORS avant les contrôleurs
 app.UseCors("PolitiqueCORSLibre");
+//03/12/2026 jijo
+app.UseMiddleware<AuthApiMiddleware>(); // DEV-11 (limite 1) : jeton de session exige sur les routes de l'API (hors connexion), voir Auth:Mode
+//03/12/2026 jijo
 
 app.UseHttpsRedirection();
 app.UseStaticFiles(); // pour accéder aux fichiers statiques
