@@ -2311,8 +2311,8 @@ namespace MgRequeteClients.API.Service
                     clsReqrequeteBOJ.RQ_OBSERVATIONDELAITRAITEMENTREQUETE = clsReqrequeteDTO.RQ_OBSERVATIONDELAITRAITEMENTREQUETE;
                     clsReqrequeteBOJ.RQ_OBSERVATIONAGENTTRAITEMENTREQUETE = clsReqrequeteDTO.RQ_OBSERVATIONAGENTTRAITEMENTREQUETE;
                     clsReqrequeteBOJ.RQ_DUREETRAITEMENTREQUETE = clsReqrequeteDTO.RQ_DUREETRAITEMENTREQUETE;
-                    clsReqrequeteBOJ.RQ_DATEDEBUTTRAITEMENTREQUETE = DateTime.Parse(clsReqrequeteDTO.RQ_DATEDEBUTTRAITEMENTREQUETE);
-                    clsReqrequeteBOJ.RQ_DATEFINTRAITEMENTREQUETE = DateTime.Parse(clsReqrequeteDTO.RQ_DATEFINTRAITEMENTREQUETE);
+                    clsReqrequeteBOJ.RQ_DATEDEBUTTRAITEMENTREQUETE = clsDate.ClasseDate.pvgAnalyserDate(clsReqrequeteDTO.RQ_DATEDEBUTTRAITEMENTREQUETE, "date de début");
+                    clsReqrequeteBOJ.RQ_DATEFINTRAITEMENTREQUETE = clsDate.ClasseDate.pvgAnalyserDate(clsReqrequeteDTO.RQ_DATEFINTRAITEMENTREQUETE, "date de fin");
                     clsReqrequeteBOJ.AC_CODEACTIONCORRECTIVE = clsReqrequeteDTO.AC_CODEACTIONCORRECTIVE;
                     clsReqrequeteBOJ.NS_CODENIVEAUSATISFACTION = clsReqrequeteDTO.NS_CODENIVEAUSATISFACTION;
                     clsReqrequeteBOJ.RQ_DATECLOTUREREQUETE = DateTime.Parse(clsReqrequeteDTO.RQ_DATECLOTUREREQUETE);
@@ -5976,8 +5976,8 @@ namespace MgRequeteClients.API.Service
                     clsReqrequeteetapeBOJ.AT_NUMEROORDRE = int.Parse(clsReqrequeteetapeDTO.AT_NUMEROORDRE);
                     clsReqrequeteetapeBOJ.AT_DESCRIPTION = clsReqrequeteetapeDTO.AT_DESCRIPTION;
                     clsReqrequeteetapeBOJ.RQ_DATESAISIE = DateTime.Parse(clsReqrequeteetapeDTO.RQ_DATESAISIE);
-                    clsReqrequeteetapeBOJ.AT_DATEDEBUTTRAITEMENTETAPE = DateTime.Parse(clsReqrequeteetapeDTO.AT_DATEDEBUTTRAITEMENTETAPE);
-                    clsReqrequeteetapeBOJ.AT_DATEFINTRAITEMENTETAPE = DateTime.Parse(clsReqrequeteetapeDTO.AT_DATEFINTRAITEMENTETAPE);
+                    clsReqrequeteetapeBOJ.AT_DATEDEBUTTRAITEMENTETAPE = clsDate.ClasseDate.pvgAnalyserDate(clsReqrequeteetapeDTO.AT_DATEDEBUTTRAITEMENTETAPE, "date de début");
+                    clsReqrequeteetapeBOJ.AT_DATEFINTRAITEMENTETAPE = clsDate.ClasseDate.pvgAnalyserDate(clsReqrequeteetapeDTO.AT_DATEFINTRAITEMENTETAPE, "date de fin");
                     clsReqrequeteetapeBOJ.AT_DATECLOTUREETAPE = DateTime.Parse(clsReqrequeteetapeDTO.AT_DATECLOTUREETAPE);
 
                     clsReqrequeteetapeBOJ.AT_OBSERVATION = clsReqrequeteetapeDTO.AT_OBSERVATION;

@@ -55,5 +55,28 @@ namespace MgRequeteClients.Tools.Classes
             }
         }
 
+        // Formats de date acceptes pour les dates saisies dans les ecrans (calendrier : jj/mm/aaaa ou jj-mm-aaaa)
+        private static readonly string[] FormatsDateSaisie =
+        {
+            "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy", "d/M/yyyy", "d-M-yyyy", "yyyy-MM-dd",
+            "dd/MM/yyyy HH:mm:ss", "dd-MM-yyyy HH:mm:ss", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-ddTHH:mm:ss"
+        };
+
+        /// <summary>
+        /// Analyse une date saisie. Formats explicites et culture invariante : le resultat ne depend plus de la
+        /// culture du serveur (pas d'inversion jj/mm possible). Les autres formats restent lus comme avant (fr-FR).
+        /// Date impossible (31/02/2026, texte...) : FormatException avec un message clair pour l'utilisateur.
+        /// </summary>
+        public DateTime pvgAnalyserDate(string vppValeur, string vppLibelleChamp)
+        {
+            string valeur = (vppValeur ?? "").Trim();
+            DateTime resultat;
+            if (DateTime.TryParseExact(valeur, FormatsDateSaisie, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out resultat))
+                return resultat;
+            if (DateTime.TryParse(valeur, new System.Globalization.CultureInfo("fr-FR"), System.Globalization.DateTimeStyles.None, out resultat))
+                return resultat;
+            throw new FormatException("La date « " + valeur + " » (" + vppLibelleChamp + ") n'est pas valide. Format attendu : jj/mm/aaaa.");
+        }
+
     }
 }
