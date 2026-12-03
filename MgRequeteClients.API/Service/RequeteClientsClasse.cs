@@ -2336,6 +2336,9 @@ namespace MgRequeteClients.API.Service
                     {
                         clsParams clsParams = new clsParams();
                         clsSmsoutWSBLL clsSmsoutWSBLL = new clsSmsoutWSBLL();
+                        //03/12/2026 jijo
+                        string codeRequeteTraitee = clsReqrequeteBOJ.RQ_CODEREQUETE == "" ? clsObjetRetour.OR_STRING : clsReqrequeteBOJ.RQ_CODEREQUETE; //MAJ-03 : code de la requete concernee (lu avant que clsObjetRetour soit reutilise)
+                        //03/12/2026 jijo
 
                         if (clsReqrequeteBOJ.TYPEOPERATION == "0" || clsReqrequeteBOJ.TYPEOPERATION == "5" || clsReqrequeteBOJ.TYPEOPERATION == "8")
                         {
@@ -2515,7 +2518,25 @@ namespace MgRequeteClients.API.Service
                         }
 
 
-                        if (clsReqrequeteBOJ.TYPEOPERATION == "0" || clsReqrequeteBOJ.TYPEOPERATION == "5" || clsReqrequeteBOJ.TYPEOPERATION == "6" || clsReqrequeteBOJ.TYPEOPERATION == "7")
+                        //03/12/2026 jijo
+                        // MAJ-03 : e-mails au client a partir des modeles parametrables (ecran Parametres) : accuse de reception (creation, 0 et 5) et requete traitee (cloture, 6).
+                        // Un probleme d'e-mail n'annule jamais l'enregistrement.
+                        if (clsReqrequeteBOJ.TYPEOPERATION == "0" || clsReqrequeteBOJ.TYPEOPERATION == "5" || clsReqrequeteBOJ.TYPEOPERATION == "6")
+                        {
+                            try
+                            {
+                                NotificationsEmailService notifications = new NotificationsEmailService(_configuration);
+                                EmailPret emailClient = notifications.PreparerEmailClient(_clsDonnee, clsReqrequeteBOJ.TYPEOPERATION == "6" ? NotificationsEmailService.FIN : NotificationsEmailService.ACCUSE, codeRequeteTraitee);
+                                if (emailClient != null) notifications.Expedier(new[] { emailClient });
+                            }
+                            catch (Exception exNotification)
+                            {
+                                log4net.LogManager.GetLogger(typeof(RequeteClientsClasse)).Error("MAJ-03 : e-mail client non prepare : ", exNotification);
+                            }
+                        }
+                        //03/12/2026 jijo
+
+                        if (clsReqrequeteBOJ.TYPEOPERATION == "7") //03/12/2026 jijo (avant : "0" || "5" || "6" || "7")
                         {
                             clsObjetEnvoi = new clsObjetEnvoi();
                             clsReqcompteutilisateurWSBLL clsReqcompteutilisateurWSBLL = new clsReqcompteutilisateurWSBLL();
@@ -6034,6 +6055,22 @@ namespace MgRequeteClients.API.Service
                             }
                         }
 
+                        //03/12/2026 jijo
+                        // DEV-07 : e-mail a tous les administrateurs quand un agent termine le traitement de son etape (modele ADMINFIN, parametrable).
+                        if (clsReqrequeteetapeBOJ.TYPEOPERATION == "5")
+                        {
+                            try
+                            {
+                                NotificationsEmailService notifications = new NotificationsEmailService(_configuration);
+                                notifications.Expedier(notifications.PreparerEmailsFinTraitement(_clsDonnee, clsReqrequeteetapeBOJ.AT_INDEXETAPE));
+                            }
+                            catch (Exception exNotification)
+                            {
+                                log4net.LogManager.GetLogger(typeof(RequeteClientsClasse)).Error("DEV-07 : e-mail aux administrateurs non prepare : ", exNotification);
+                            }
+                        }
+                        //03/12/2026 jijo
+
                         if (clsReqrequeteetapeBOJ.TYPEOPERATION == "0")
                         {
                             clsReqcompteutilisateurWSBLL clsReqcompteutilisateurWSBLL = new clsReqcompteutilisateurWSBLL();
@@ -6138,6 +6175,27 @@ namespace MgRequeteClients.API.Service
 
                             }
                         }
+
+
+                        //03/12/2026 jijo
+                        // MAJ-03 : a la premiere attribution d'une etape de la requete, e-mail "pendant le traitement" au client (modele TRAITEMENT, parametrable).
+                        if (clsReqrequeteetapeBOJ.TYPEOPERATION == "0")
+                        {
+                            try
+                            {
+                                NotificationsEmailService notifications = new NotificationsEmailService(_configuration);
+                                if (NotificationsEmailService.EstPremiereEtape(_clsDonnee, clsReqrequeteetapeBOJ.RQ_CODEREQUETE))
+                                {
+                                    EmailPret emailClient = notifications.PreparerEmailClient(_clsDonnee, NotificationsEmailService.TRAITEMENT, clsReqrequeteetapeBOJ.RQ_CODEREQUETE);
+                                    if (emailClient != null) notifications.Expedier(new[] { emailClient });
+                                }
+                            }
+                            catch (Exception exNotification)
+                            {
+                                log4net.LogManager.GetLogger(typeof(RequeteClientsClasse)).Error("MAJ-03 : e-mail client (traitement en cours) non prepare : ", exNotification);
+                            }
+                        }
+                        //03/12/2026 jijo
 
 
                         //if (clsReqrequeteetapeBOJ.TYPEOPERATION == "3")

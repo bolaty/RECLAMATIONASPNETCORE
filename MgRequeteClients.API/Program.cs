@@ -69,6 +69,9 @@ builder.Services.AddTransient<SmsService>();
 clsDeclaration.InitialiserConfiguration(builder.Configuration);
 builder.Services.AddScoped<IwsAgence, wsAgence>();
 builder.Services.AddScoped<IRequeteClientsClasse, RequeteClientsClasse>();
+//03/12/2026 jijo
+builder.Services.AddHostedService<RelanceAutomatiqueService>(); // DEV-07 : relances automatiques des etapes en retard (desactivees par defaut, reglage dans Parametres)
+//03/12/2026 jijo
 
 // Ajout du service CORS global
 builder.Services.AddCors(options =>
