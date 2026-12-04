@@ -651,6 +651,23 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeparRequete(data.Objets);
+                //04/12/2026 jijo debut : DEV-09, le contenu des etapes (consigne, observation, rapport) n'est rendu qu'aux administrateurs et aux operateurs intervenus sur la requete.
+                // Les autres appelants (dont le client, qui lit seulement l'etat de l'etape) recoivent les memes lignes sans ces trois champs : aucun ecran n'est casse.
+                // Modes Off / Observer : pas de restriction (comme AuthApi.Verifier).
+                var contenuAutorise = new Dictionary<string, bool>();
+                foreach (var e in result)
+                {
+                    if (string.IsNullOrEmpty(e.RQ_CODEREQUETE)) continue;
+                    if (!contenuAutorise.TryGetValue(e.RQ_CODEREQUETE, out bool ok))
+                    {
+                        ok = _sessions.Mode != ModeAuth.Appliquer
+                            || (decimal.TryParse(e.RQ_CODEREQUETE, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal codeRq)
+                                && AuthApi.Compte(HttpContext) is decimal cuAppelant && _sessions.PeutConsulterEtapes(cuAppelant, codeRq));
+                        contenuAutorise[e.RQ_CODEREQUETE] = ok;
+                    }
+                    if (!ok) { e.AT_DESCRIPTION = ""; e.AT_OBSERVATION = ""; e.AT_NOMRAPPORT = ""; }
+                }
+                //04/12/2026 jijo fin
                 // Sérialiser avec Newtonsoft
                 var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeparRequeteResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 
@@ -746,6 +763,9 @@ namespace MgRequeteClients.API.Controller
             {
                 var service = new RequeteClientsClasse(_configuration);
                 var result = service.pvgListeReqrequeteEtapeConsultation(data.Objets);
+                //04/12/2026 jijo DEV-09 : ordre chronologique (la procedure PS_REQREQUETEETAPE n'a pas de ORDER BY) ; reponses d'erreur laissees telles quelles
+                if (result.Count > 1 && result.All(x => x.clsResultat?.SL_RESULTAT == "TRUE"))
+                    result = result.OrderBy(x => decimal.TryParse(x.AT_INDEXETAPE, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal idx) ? idx : 0m).ToList();
                 // Sérialiser avec Newtonsoft
                 var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeConsultationResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 
