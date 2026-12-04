@@ -716,6 +716,32 @@ namespace MgRequeteClients.API.Controller
             if (data?.Objets == null || data.Objets.Count == 0)
                 return BadRequest("Paramètre Objets manquant ou vide.");
 
+            //04/12/2026 jijo debut : DEV-01, controle d'acces cote serveur. Parametres attendus : agence puis code de la requete, tous deux numeriques
+            // (la procedure PS_REQREQUETEETAPE les concatene dans du SQL dynamique : tout autre contenu est refuse).
+            // Permis : administrateur local / reseau, ou operateur ayant (ou ayant eu) une etape sur la requete. Modes Off / Observer : jamais de refus (voir AuthApi.Verifier).
+            foreach (var o in data.Objets)
+            {
+                string agence = o.OE_PARAM != null && o.OE_PARAM.Length > 0 ? (o.OE_PARAM[0] ?? "") : "";
+                string codeReq = o.OE_PARAM != null && o.OE_PARAM.Length > 1 ? (o.OE_PARAM[1] ?? "") : "";
+                bool agenceOk = agence.Length > 0 && agence.All(char.IsAsciiDigit);
+                bool codeOk = codeReq.Length > 0 && codeReq.All(char.IsAsciiDigit);
+                string? refusConsultation = null;
+                if (!agenceOk || !codeOk)
+                    refusConsultation = "Requête introuvable.";
+                else
+                {
+                    decimal codeRequete = decimal.Parse(codeReq, System.Globalization.CultureInfo.InvariantCulture);
+                    refusConsultation = AuthApi.Verifier(HttpContext, _sessions, "pvgListeReqrequeteEtapeConsultation", cu => _sessions.PeutConsulterEtapes(cu, codeRequete),
+                        "Accès refusé : seuls les administrateurs et les opérateurs intervenus sur cette réclamation peuvent consulter ses étapes.");
+                }
+                if (refusConsultation != null)
+                {
+                    var refus = new List<clsReqrequeteetape> { new clsReqrequeteetape { clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat { SL_RESULTAT = "FALSE", SL_MESSAGE = refusConsultation, SL_CODEMESSAGE = "GNE0286" } } };
+                    return Content(JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeConsultationResult = refus }, Formatting.Indented), "application/json");
+                }
+            }
+            //04/12/2026 jijo fin
+
             try
             {
                 var service = new RequeteClientsClasse(_configuration);

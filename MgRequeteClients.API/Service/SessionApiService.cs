@@ -265,6 +265,34 @@ namespace MgRequeteClients.API.Service
             }
         }
 
+        //04/12/2026 jijo debut : DEV-01, consultation des etapes d'une requete (ancien mode) reservee aux administrateurs et aux operateurs intervenus sur la requete
+        /// <summary>
+        /// Vrai si le compte est un operateur actif qui peut consulter les etapes de la requete : administrateur local / reseau (type 0002 / 0003),
+        /// ou operateur qui a ou a eu une etape sur cette requete (agent en charge ou attribueur).
+        /// </summary>
+        public bool PeutConsulterEtapes(decimal compte, decimal requete)
+        {
+            clsDonnee d = NouvelleConnexion();
+            try
+            {
+                d.pvgDemarrerTransaction();
+                DataSet ds = Req(d,
+                    "SELECT COUNT(*) FROM dbo.REQCOMPTEUTILISATEUR U WHERE U.CU_CODECOMPTEUTULISATEUR = @C AND U.CU_ACTIF = 'O' AND U.TU_CODETYPEUTILISATEUR = '0001' AND (" +
+                    "U.NA_CODETYPEUTILISATEUR IN ('0002', '0003') " +
+                    "OR EXISTS (SELECT 1 FROM dbo.REQREQUETEETAPE E WHERE E.RQ_CODEREQUETE = @R AND (E.CU_CODECOMPTEUTULISATEURAGENTENCHARGE = @C OR E.AT_ATTRIBUEUR = @C)))",
+                    ("@C", compte), ("@R", requete));
+                d.pvgTerminerTransaction(true);
+                return Convert.ToInt32(ds.Tables[0].Rows[0][0]) > 0;
+            }
+            catch (Exception ex)
+            {
+                try { d.pvgTerminerTransaction(true); } catch { }
+                Log.Error("Controle d'acces aux etapes impossible : " + ex.Message);
+                return false;
+            }
+        }
+        //04/12/2026 jijo fin
+
         /// <summary>Type de compte (TU_CODETYPEUTILISATEUR : « 0001 » operateur, « 0002 » client) d'un compte existant ; null s'il n'existe pas.</summary>
         public string? TypeCompte(decimal compte)
         {
