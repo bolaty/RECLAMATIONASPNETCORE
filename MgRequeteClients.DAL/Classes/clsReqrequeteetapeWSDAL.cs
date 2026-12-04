@@ -430,9 +430,11 @@ namespace MgRequeteClients.DAL.Classes
         // laaa
         public DataSet pvgChargerDansDataSetTraitementDoc(clsDonnee clsDonnee, params string[] vppCritere)
         {
-            vapNomParametre = new string[] { "@CODECRYPTAGE", "@AT_INDEXETAPE", "@AG_CODEAGENCE" };
-            vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0], vppCritere[1] };
-            this.vapRequete = "SELECT * FROM REQREQUETEETAPEDOC WHERE AT_INDEXETAPE=@AT_INDEXETAPE AND AG_CODEAGENCE=@AG_CODEAGENCE";
+            //04/12/2026 jijo debut : par AT_INDEXETAPE seul (cle primaire de REQREQUETEETAPE) ; l'agence enregistree avec le fichier est celle de l'utilisateur qui l'a depose, differente de celle de la requete (le fichier n'etait alors jamais retrouve)
+            vapNomParametre = new string[] { "@CODECRYPTAGE", "@AT_INDEXETAPE" };
+            vapValeurParametre = new object[] { clsDonnee.vogCleCryptage, vppCritere[0] };
+            this.vapRequete = "SELECT * FROM REQREQUETEETAPEDOC WHERE AT_INDEXETAPE=@AT_INDEXETAPE ORDER BY AT_CODEDOC";
+            //04/12/2026 jijo fin
             this.vapCritere = "";
             SqlCommand vppSqlCmd = new SqlCommand(this.vapRequete, clsDonnee.vogObjetConnexionLocal, clsDonnee.vogObjetTransactionLocal);
             return clsDonnee.pvgRemplirDataset(vppSqlCmd, vapNomParametre, vapValeurParametre, true);

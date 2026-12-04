@@ -463,7 +463,13 @@ namespace MgRequeteClients.API.Controller
             try
             {
                 var service = new RequeteClientsClasse(_configuration);
+                string appelantCircuit = AuthApi.Appelant(HttpContext, null); //04/12/2026 jijo DEV-02 : compte de la session (avis de recevabilite reserve au responsable du circuit)
+                service.AppelantCircuit = appelantCircuit; //04/12/2026 jijo
                 var result = service.pvgMajReqrequete(data.Objets);
+                //04/12/2026 jijo debut : circuit actif, avis « NON RECEVABLE » : la requete revient au Charge (sans effet sinon)
+                if (result?.clsResultat?.SL_RESULTAT == "TRUE" && data.Objets[0].clsObjetEnvoi?.TYPEOPERATION == "1" && data.Objets[0].RS_CODESTATUTRECEVABILITE == "02")
+                    new CircuitService(_configuration).ApresAvis(appelantCircuit, data.Objets[0].RQ_CODEREQUETE, data.Objets[0].RQ_OBSERVATIONDELAITRAITEMENTREQUETE);
+                //04/12/2026 jijo fin
                 // Sérialiser avec Newtonsoft
                 var json = JsonConvert.SerializeObject(new { pvgMajReqrequeteResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 

@@ -26,6 +26,7 @@ namespace MgRequeteClients.API.Service
         log4net.ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly clsDonnee _clsDonnee;
         private readonly IConfiguration _configuration;
+        public string AppelantCircuit { get; set; } = ""; //04/12/2026 jijo DEV-02 : compte connecte (session), renseigne par le controleur avant pvgMajReqrequete
         public RequeteClientsClasse(IConfiguration configuration)
         {
             _configuration = configuration;
@@ -2284,6 +2285,35 @@ namespace MgRequeteClients.API.Service
             try
             {
                 _clsDonnee.pvgDemarrerTransaction();
+                //03/12/2026 jijo
+                // DEV-02 : circuit de traitement actif : la cloture de la requete (6) est la derniere transition du circuit (ecran « Circuit »).
+                if (CircuitService.EstActif(_clsDonnee) && Objets.Any(o => o.clsObjetEnvoi != null && o.clsObjetEnvoi.TYPEOPERATION == "6"))
+                {
+                    // la transaction est annulee par le « finally » de la methode (OR_BOOLEEN reste faux)
+                    MgRequeteClients.DTO.BusinessObjects.clsReqrequete refusCircuit = new MgRequeteClients.DTO.BusinessObjects.clsReqrequete();
+                    refusCircuit.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                    refusCircuit.clsResultat.SL_RESULTAT = "FALSE";
+                    refusCircuit.clsResultat.SL_CODEMESSAGE = "GNE0286";
+                    refusCircuit.clsResultat.SL_MESSAGE = "Le circuit de traitement est activé : la clôture de la requête se fait depuis l'écran « Circuit ».";
+                    return refusCircuit;
+                }
+                //03/12/2026 jijo
+                //04/12/2026 jijo debut
+                // DEV-02 : circuit actif : l'avis de recevabilite (TYPEOPERATION 1) est reserve au responsable a qui la requete a ete transmise ; la cloture par ce chemin (suivi de requete) n'est plus possible.
+                foreach (MgRequeteClients.DTO.BusinessObjects.clsReqrequete oCircuit in Objets)
+                {
+                    string? motifRefus = CircuitService.ControlerMajRequete(_clsDonnee, AppelantCircuit, oCircuit.clsObjetEnvoi?.TYPEOPERATION, oCircuit.RQ_CODEREQUETE, oCircuit.RS_CODESTATUTRECEVABILITE, oCircuit.RQ_DATECLOTUREREQUETE);
+                    if (motifRefus != null)
+                    {
+                        MgRequeteClients.DTO.BusinessObjects.clsReqrequete refusAvis = new MgRequeteClients.DTO.BusinessObjects.clsReqrequete();
+                        refusAvis.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                        refusAvis.clsResultat.SL_RESULTAT = "FALSE";
+                        refusAvis.clsResultat.SL_CODEMESSAGE = "GNE0286";
+                        refusAvis.clsResultat.SL_MESSAGE = motifRefus;
+                        return refusAvis;
+                    }
+                }
+                //04/12/2026 jijo fin
                 foreach (MgRequeteClients.DTO.BusinessObjects.clsReqrequete clsReqrequeteDTO in Objets)
                 {
                     clsObjetEnvoi = new clsObjetEnvoi();
@@ -5990,6 +6020,20 @@ namespace MgRequeteClients.API.Service
             {
 
                 _clsDonnee.pvgDemarrerTransaction();
+                //03/12/2026 jijo
+                // DEV-02 : circuit de traitement actif (parametre CIRCT = O) : attribution (0), cloture d'etape (3) et validation du traitement (5) passent par l'ecran « Circuit ».
+                // Circuit desactive : aucun changement de comportement.
+                if (CircuitService.EstActif(_clsDonnee) && Objets.Any(o => o.clsObjetEnvoi != null && (o.clsObjetEnvoi.TYPEOPERATION == "0" || o.clsObjetEnvoi.TYPEOPERATION == "3" || o.clsObjetEnvoi.TYPEOPERATION == "5")))
+                {
+                    // la transaction est annulee par le « finally » de la methode (OR_BOOLEEN reste faux)
+                    MgRequeteClients.DTO.BusinessObjects.clsReqrequeteetape refusCircuit = new MgRequeteClients.DTO.BusinessObjects.clsReqrequeteetape();
+                    refusCircuit.clsResultat = new MgRequeteClients.DTO.BusinessObjects.clsResultat();
+                    refusCircuit.clsResultat.SL_RESULTAT = "FALSE";
+                    refusCircuit.clsResultat.SL_CODEMESSAGE = "GNE0286";
+                    refusCircuit.clsResultat.SL_MESSAGE = "Le circuit de traitement est activé : l'attribution, la clôture d'étape et la validation du traitement se font depuis l'écran « Circuit ».";
+                    return refusCircuit;
+                }
+                //03/12/2026 jijo
                 foreach (MgRequeteClients.DTO.BusinessObjects.clsReqrequeteetape clsReqrequeteetapeDTO in Objets)
                 {
                     clsObjetEnvoi = new clsObjetEnvoi();

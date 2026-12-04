@@ -69,6 +69,9 @@ namespace MgRequeteClients.API.Service
         public const string FIN = "FIN";               // client : requete traitee (cloture)
         public const string ADMINFIN = "ADMINFIN";     // administrateurs : un agent a termine son etape
         public const string RELANCE = "RELANCE";       // administrateurs et agent : etape en retard
+        public const string CIRCUIT = "CIRCUIT";       //03/12/2026 jijo DEV-02 : circuit de traitement, action attendue du destinataire de l'etape
+        public const string CIRCUITNR = "CIRCUITNR";   //04/12/2026 jijo DEV-02 : requete jugee non recevable, complement attendu du Charge
+        public const string CIRCUITRES = "CIRCUITRES"; //04/12/2026 jijo DEV-02 : resultat de la requete disponible pour le Charge
 
         private const string V_NOM = "[nom du client]";
         private const string V_DATE = "[date de réclamation]";
@@ -123,6 +126,25 @@ namespace MgRequeteClients.API.Service
                 Sujet = "Relance : étape en retard - réclamation n° " + V_NUM,
                 Corps = "Bonjour,\r\n\r\nL'étape « " + V_ETAPE + " » de la réclamation n° " + V_NUM + " (client : " + V_NOM + "), confiée à " + V_AGENT + ", n'est pas terminée alors que sa date de fin de traitement (" + V_FIN + ") est dépassée de " + V_RETARD + " jour(s).\r\n\r\nDescription de l'étape : " + V_DESC + "\r\n\r\nMerci de la traiter ou de revoir son délai : " + V_LIEN,
                 Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_RETARD, V_LIEN } },
+            //03/12/2026 jijo
+            new DefModele {
+                Code = CIRCUIT, Destinataire = "ADMIN", Libelle = "Circuit de traitement : une action est attendue (envoyé à la personne à qui l'étape est confiée, quand le circuit est activé)",
+                Sujet = "Circuit de traitement : une action est attendue - réclamation n° " + V_NUM,
+                Corps = "Bonjour,\r\n\r\nUne action est attendue de votre part sur la réclamation n° " + V_NUM + " (client : " + V_NOM + ").\r\n\r\nÉtape : « " + V_ETAPE + " », confiée à " + V_AGENT + ".\r\nConsigne ou commentaire : " + V_DESC + "\r\nDate de fin de traitement prévue : " + V_FIN + "\r\n\r\nConnectez-vous pour la traiter : " + V_LIEN,
+                Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_LIEN } },
+            //03/12/2026 jijo
+            //04/12/2026 jijo debut
+            new DefModele {
+                Code = CIRCUITNR, Destinataire = "ADMIN", Libelle = "Circuit de traitement : requête non recevable (envoyé au chargé de réclamation, qui doit apporter un complément)",
+                Sujet = "Réclamation non recevable : un complément est attendu - réclamation n° " + V_NUM,
+                Corps = "Bonjour,\r\n\r\nLa réclamation n° " + V_NUM + " (client : " + V_NOM + ") a été jugée non recevable par " + V_AGENT + ".\r\nMotif : " + V_DESC + "\r\n\r\nMerci d'apporter un complément d'information et de la renvoyer au responsable pour une nouvelle analyse : " + V_LIEN,
+                Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_LIEN } },
+            new DefModele {
+                Code = CIRCUITRES, Destinataire = "ADMIN", Libelle = "Circuit de traitement : résultat disponible (envoyé au chargé de réclamation quand la requête est clôturée)",
+                Sujet = "Résultat de la réclamation n° " + V_NUM + " disponible",
+                Corps = "Bonjour,\r\n\r\nLe traitement de la réclamation n° " + V_NUM + " (client : " + V_NOM + ") est terminé et a été validé.\r\nRésultat : " + V_DESC + "\r\n\r\nMerci d'en prendre connaissance depuis l'écran « Circuit » : " + V_LIEN,
+                Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_LIEN } },
+            //04/12/2026 jijo fin
         };
 
         private const string DELAI_TRAITEMENT_DEFAUT = "5 jours ouvrés";
@@ -403,6 +425,21 @@ namespace MgRequeteClients.API.Service
             if (ds.Tables[0].Rows.Count == 0) return new List<EmailPret>();
             return ComposerPourAdmins(d, modele, LireEtape(ds.Tables[0].Rows[0]), EmailsAdministrateurs(d));
         }
+
+        //03/12/2026 jijo
+        /// <summary>DEV-02 : e-mail « une action est attendue » au destinataire d'une etape du circuit ; null si le modele est desactive ou l'adresse invalide.
+        /// <paramref name="texte"/> remplace [description de l'etape] quand il est renseigne (commentaire de l'acteur precedent).</summary>
+        public EmailPret? PreparerEmailCircuit(clsDonnee d, string indexEtape, string emailDestinataire, string? texte, string codeModele = CIRCUIT) //04/12/2026 jijo DEV-02 : modele au choix (CIRCUIT par defaut)
+        {
+            clsModeleEmail? modele = LireModele(d, codeModele); //04/12/2026 jijo (etait : LireModele(d, CIRCUIT))
+            if (modele == null || modele.ME_ACTIF != "O" || !(emailDestinataire ?? "").Contains('@')) return null;
+            DataSet ds = Req(d, SQL_ETAPE + "FROM dbo.REQREQUETEETAPE E WHERE E.AT_INDEXETAPE = @I", ("@K", d.vogCleCryptage), ("@I", indexEtape));
+            if (ds.Tables[0].Rows.Count == 0) return null;
+            DonneesEtape e = LireEtape(ds.Tables[0].Rows[0]);
+            if (!string.IsNullOrWhiteSpace(texte)) e.Description = texte.Trim();
+            return ComposerPourAdmins(d, modele, e, new[] { emailDestinataire.Trim() }).FirstOrDefault();
+        }
+        //03/12/2026 jijo
 
         // ------------------------------------------------------------------ relances automatiques (DEV-07)
 
