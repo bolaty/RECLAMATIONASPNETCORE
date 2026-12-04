@@ -641,6 +641,23 @@ namespace MgRequeteClients.API.Controller
             }
         }
 
+        //04/12/2026 jijo debut : confidentialite des consignes. Parametre CONSV = « N » : la consigne (AT_DESCRIPTION) d'une etape n'est lue que par son agent en charge, son attribueur,
+        // les administrateurs et les observateurs du circuit. Modes Off / Observer ou appelant inconnu : pas de restriction.
+        private void MasquerConsigne(clsReqrequeteetape e, Dictionary<string, HashSet<string>?> cache, string? codeRequete = null)
+        {
+            string code = string.IsNullOrEmpty(codeRequete) ? (e.RQ_CODEREQUETE ?? "") : codeRequete;
+            if (_sessions.Mode != ModeAuth.Appliquer || code.Length == 0 || string.IsNullOrEmpty(e.AT_DESCRIPTION)) return;
+            if (!cache.TryGetValue(code, out HashSet<string>? visibles))
+            {
+                visibles = AuthApi.Compte(HttpContext) is decimal cu
+                    && decimal.TryParse(code, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal rq)
+                    ? _sessions.LignesConsigneVisibles(cu, rq) : null;
+                cache[code] = visibles;
+            }
+            if (visibles != null && !visibles.Contains(e.AT_INDEXETAPE ?? "")) e.AT_DESCRIPTION = "";
+        }
+        //04/12/2026 jijo fin
+
         [HttpPost("pvgListeReqrequeteEtapeparRequete")]
         public ActionResult<List<clsReqrequeteetape>> pvgListeReqrequeteEtapeparRequete([FromBody] ObjetsWrapper<clsObjetEnvoiListe> data)
         {
@@ -655,6 +672,7 @@ namespace MgRequeteClients.API.Controller
                 // Les autres appelants (dont le client, qui lit seulement l'etat de l'etape) recoivent les memes lignes sans ces trois champs : aucun ecran n'est casse.
                 // Modes Off / Observer : pas de restriction (comme AuthApi.Verifier).
                 var contenuAutorise = new Dictionary<string, bool>();
+                var consignesVisibles = new Dictionary<string, HashSet<string>?>(); //04/12/2026 jijo
                 foreach (var e in result)
                 {
                     if (string.IsNullOrEmpty(e.RQ_CODEREQUETE)) continue;
@@ -666,6 +684,7 @@ namespace MgRequeteClients.API.Controller
                         contenuAutorise[e.RQ_CODEREQUETE] = ok;
                     }
                     if (!ok) { e.AT_DESCRIPTION = ""; e.AT_OBSERVATION = ""; e.AT_NOMRAPPORT = ""; }
+                    else MasquerConsigne(e, consignesVisibles); //04/12/2026 jijo : parametre « consignes visibles par tous » desactive
                 }
                 //04/12/2026 jijo fin
                 // Sérialiser avec Newtonsoft
@@ -766,6 +785,11 @@ namespace MgRequeteClients.API.Controller
                 //04/12/2026 jijo DEV-09 : ordre chronologique (la procedure PS_REQREQUETEETAPE n'a pas de ORDER BY) ; reponses d'erreur laissees telles quelles
                 if (result.Count > 1 && result.All(x => x.clsResultat?.SL_RESULTAT == "TRUE"))
                     result = result.OrderBy(x => decimal.TryParse(x.AT_INDEXETAPE, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out decimal idx) ? idx : 0m).ToList();
+                //04/12/2026 jijo debut : consignes reservees a leurs acteurs quand le parametre « consignes visibles par tous » est desactive
+                var consignesVisiblesConsult = new Dictionary<string, HashSet<string>?>();
+                string codeConsulte = data.Objets[0].OE_PARAM != null && data.Objets[0].OE_PARAM.Length > 1 ? (data.Objets[0].OE_PARAM[1] ?? "") : "";
+                foreach (var x in result.Where(r => r.clsResultat?.SL_RESULTAT == "TRUE")) MasquerConsigne(x, consignesVisiblesConsult, codeConsulte);
+                //04/12/2026 jijo fin
                 // Sérialiser avec Newtonsoft
                 var json = JsonConvert.SerializeObject(new { pvgListeReqrequeteEtapeConsultationResult = result }, Formatting.Indented); //JsonConvert.SerializeObject(result, Formatting.Indented);
 

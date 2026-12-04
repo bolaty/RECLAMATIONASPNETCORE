@@ -293,6 +293,43 @@ namespace MgRequeteClients.API.Service
         }
         //04/12/2026 jijo fin
 
+        //04/12/2026 jijo debut : confidentialite des consignes (parametre CONSV = « N » : seuls les acteurs concernes voient la consigne d'une etape)
+        /// <summary>
+        /// Lignes d'etape de la requete dont le compte peut lire la consigne. null = aucune restriction (parametre CONSV different de « N »,
+        /// administrateur local / reseau, observateur du circuit) ; sinon l'ensemble des AT_INDEXETAPE ou le compte est agent en charge ou attribueur.
+        /// </summary>
+        public HashSet<string>? LignesConsigneVisibles(decimal compte, decimal requete)
+        {
+            clsDonnee d = NouvelleConnexion();
+            try
+            {
+                d.pvgDemarrerTransaction();
+                DataSet p = Req(d, "SELECT PP_VALEUR FROM dbo.PARAMETRE WHERE PP_CODEPARAMETRE = 'CONSV' AND SO_CODESOCIETE = '0001'");
+                bool masquer = p.Tables[0].Rows.Count > 0 && Convert.ToString(p.Tables[0].Rows[0][0])?.Trim().Equals("N", StringComparison.OrdinalIgnoreCase) == true;
+                if (!masquer) { d.pvgTerminerTransaction(true); return null; }
+                DataSet a = Req(d, "SELECT COUNT(*) FROM dbo.REQCOMPTEUTILISATEUR WHERE CU_CODECOMPTEUTULISATEUR = @C AND CU_ACTIF = 'O' AND TU_CODETYPEUTILISATEUR = '0001' AND NA_CODETYPEUTILISATEUR IN ('0002', '0003')", ("@C", compte));
+                if (Convert.ToInt32(a.Tables[0].Rows[0][0]) > 0) { d.pvgTerminerTransaction(true); return null; }
+                try
+                {
+                    DataSet o = Req(d, "SELECT COUNT(*) FROM dbo.REQCIRCUITROLECOMPTE RC JOIN dbo.REQCIRCUITROLE R ON R.CR_CODE = RC.CR_CODE WHERE RC.CU_CODECOMPTEUTULISATEUR = @C AND R.CR_OBSERVATEUR = 'O'", ("@C", compte));
+                    if (Convert.ToInt32(o.Tables[0].Rows[0][0]) > 0) { d.pvgTerminerTransaction(true); return null; }
+                }
+                catch { /* tables du circuit absentes : pas d'observateur */ }
+                var visibles = new HashSet<string>();
+                DataSet l = Req(d, "SELECT AT_INDEXETAPE FROM dbo.REQREQUETEETAPE WHERE RQ_CODEREQUETE = @R AND (CU_CODECOMPTEUTULISATEURAGENTENCHARGE = @C OR AT_ATTRIBUEUR = @C)", ("@R", requete), ("@C", compte));
+                foreach (DataRow r in l.Tables[0].Rows) visibles.Add(Convert.ToDecimal(r[0]).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                d.pvgTerminerTransaction(true);
+                return visibles;
+            }
+            catch (Exception ex)
+            {
+                try { d.pvgTerminerTransaction(true); } catch { }
+                Log.Error("Controle de confidentialite des consignes impossible : " + ex.Message);
+                return new HashSet<string>(); // en cas de doute, on masque
+            }
+        }
+        //04/12/2026 jijo fin
+
         /// <summary>Type de compte (TU_CODETYPEUTILISATEUR : « 0001 » operateur, « 0002 » client) d'un compte existant ; null s'il n'existe pas.</summary>
         public string? TypeCompte(decimal compte)
         {

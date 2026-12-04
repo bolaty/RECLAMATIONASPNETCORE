@@ -55,12 +55,17 @@ namespace MgRequeteClients.API.Controller
         /// <summary>Requetes a traiter ou a suivre par l'appelant.</summary>
         [HttpPost("pvgCircuitBoite")]
         public IActionResult pvgCircuitBoite([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>
-            Executer(data, "pvgCircuitBoite", (s, d, appelant) => s.Boite(appelant, d.CLOTUREES == "O")); //04/12/2026 jijo (etait : s.Boite(appelant))
+            Executer(data, "pvgCircuitBoite", (s, d, appelant) => s.Boite(appelant, d.CLOTUREES == "O", d.AGENCE_FILTRE)); //04/12/2026 jijo (etait : s.Boite(appelant) ; AGENCE_FILTRE = combo agence de l'administrateur reseau)
 
         /// <summary>04/12/2026 jijo (DEV-08) : commentaire libre sur une requete en cours (RQ_CODEREQUETE, COMMENTAIRE, AT_INDEXETAPE et CU_DESTINATAIRE facultatifs).</summary>
         [HttpPost("pvgCircuitCommenter")]
         public IActionResult pvgCircuitCommenter([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>
             Executer(data, "pvgCircuitCommenter", (s, d, appelant) => s.Commenter(appelant, d));
+
+        /// <summary>04/12/2026 jijo : rapport de l'executant sans fichier (RQ_CODEREQUETE, AT_INDEXETAPE, COMMENTAIRE) : le fichier est facultatif, comme en mode classique.</summary>
+        [HttpPost("pvgCircuitRapport")]
+        public IActionResult pvgCircuitRapport([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>
+            Executer(data, "pvgCircuitRapport", (s, d, appelant) => s.Rapport(appelant, d));
 
         /// <summary>Execute une action du circuit sur une requete.</summary>
         [HttpPost("pvgCircuitAction")]

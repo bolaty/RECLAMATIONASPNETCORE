@@ -55,6 +55,15 @@ namespace MgRequeteClients.API.Service
         public List<string> ROLES { get; set; } = new List<string>();
     }
 
+    //04/12/2026 jijo debut
+    /// <summary>Une agence du reseau (combo de l'administrateur reseau).</summary>
+    public class clsCircuitAgence
+    {
+        public string AG_CODEAGENCE { get; set; } = "";
+        public string AG_LIBELLE { get; set; } = "";
+    }
+    //04/12/2026 jijo fin
+
     /// <summary>Une action proposee a l'appelant sur une tache.</summary>
     public class clsCircuitAction
     {
@@ -85,6 +94,7 @@ namespace MgRequeteClients.API.Service
         public string DESCRIPTION { get; set; } = "";
         public string OBSERVATION { get; set; } = "";
         public List<string> DOCUMENTS { get; set; } = new List<string>(); //04/12/2026 jijo : noms des fichiers deposes a cette etape (lien = LIEN_FICHIERS + nom)
+        public string CONSIGNE_MASQUEE { get; set; } = "N";  //04/12/2026 jijo : O = la consigne de cette etape est reservee (parametre « consignes visibles par tous » desactive)
     }
 
     //04/12/2026 jijo debut : DEV-08 - journal des actions et commentaires d'une requete
@@ -98,6 +108,7 @@ namespace MgRequeteClients.API.Service
         public string ETAPE { get; set; } = "";
         public string DATE { get; set; } = "";               // jj/mm/aaaa hh:mm
         public string TEXTE { get; set; } = "";
+        public string MASQUE { get; set; } = "N";            //04/12/2026 jijo : O = texte reserve a l'auteur, au destinataire et aux administrateurs / observateurs (consignes non visibles par tous)
     }
     //04/12/2026 jijo fin
 
@@ -122,6 +133,9 @@ namespace MgRequeteClients.API.Service
         public string OBSERVATION { get; set; } = "";
         public string AVIS { get; set; } = "";                //04/12/2026 jijo : avis de recevabilite (« Recevable », « Non recevable » ou « En attente d'avis »)
         public string AVIS_POSSIBLE { get; set; } = "N";      //04/12/2026 jijo : O = l'appelant peut donner l'avis de recevabilite sur cette requete (ecrans Reclamations / Plaintes)
+        public string AGENCE { get; set; } = "";              //04/12/2026 jijo : code de l'agence de la requete (agence du compte client)
+        public string AGENCE_LIBELLE { get; set; } = "";      //04/12/2026 jijo
+        public string CONSIGNE_MASQUEE { get; set; } = "N";   //04/12/2026 jijo : O = la consigne de l'etape en cours est reservee a ses acteurs
         public List<clsCircuitAction> ACTIONS { get; set; } = new List<clsCircuitAction>();
         public List<clsCircuitLigne> HISTORIQUE { get; set; } = new List<clsCircuitLigne>();
         public List<clsCircuitEvenement> JOURNAL { get; set; } = new List<clsCircuitEvenement>(); //04/12/2026 jijo : DEV-08
@@ -148,6 +162,13 @@ namespace MgRequeteClients.API.Service
         public List<clsCircuitCompte>? DESTINATAIRES { get; set; } //04/12/2026 jijo : DEV-08 - acteurs du circuit a qui adresser un commentaire (renvoye par pvgCircuitBoite)
         public string CLOTUREES { get; set; } = "";           //04/12/2026 jijo : en entree de pvgCircuitBoite, « O » = renvoyer les requetes CLOTUREES (consultation) au lieu des requetes en cours
         public string LIEN_FICHIERS { get; set; } = "";       //04/12/2026 jijo : debut du lien des fichiers deposes (meme parametre que l'ancien mode : ApiEndpoints:URL_ROOT_DOSSIER)
+        //04/12/2026 jijo debut : agences et confidentialite des consignes
+        public string AGENCE_FILTRE { get; set; } = "";       // en entree de pvgCircuitBoite : agence choisie (administrateur reseau) ; vide = toutes
+        public bool EST_RESEAU { get; set; }                  // administrateur reseau : voit et agit dans toutes les agences (combo agence)
+        public string MON_AGENCE { get; set; } = "";
+        public List<clsCircuitAgence>? AGENCES { get; set; }  // renvoye aux administrateurs reseau seulement
+        public string CONSIGNES_VISIBLES { get; set; } = ""; // « O » : tout le monde voit les consignes ; « N » : seuls les acteurs concernes (parametre CONSV)
+        //04/12/2026 jijo fin
         // execution d'une action
         public string RQ_CODEREQUETE { get; set; } = "";
         public string AT_INDEXETAPE { get; set; } = "";
@@ -276,6 +297,7 @@ namespace MgRequeteClients.API.Service
                     "CJ_ID bigint IDENTITY(1,1) NOT NULL, RQ_CODEREQUETE decimal(35,0) NOT NULL, AT_INDEXETAPE decimal(35,0) NULL, CJ_TYPE char(1) NOT NULL, CJ_LIBELLE varchar(120) NOT NULL, " +
                     "CU_AUTEUR decimal(35,0) NOT NULL, CU_DESTINATAIRE decimal(35,0) NULL, CJ_TEXTE varbinary(8000) NULL, CJ_DATE datetime NOT NULL CONSTRAINT DF_REQCIRCUITJOURNAL_DATE DEFAULT (GETDATE()), " +
                     "CONSTRAINT PK_REQCIRCUITJOURNAL PRIMARY KEY (CJ_ID)); CREATE INDEX IX_REQCIRCUITJOURNAL_REQUETE ON dbo.REQCIRCUITJOURNAL (RQ_CODEREQUETE); END; " +
+                    "IF COL_LENGTH('dbo.REQCIRCUITJOURNAL', 'CJ_CONSIGNE') IS NULL ALTER TABLE dbo.REQCIRCUITJOURNAL ADD CJ_CONSIGNE char(1) NOT NULL CONSTRAINT DF_REQCIRCUITJOURNAL_CONSIGNE DEFAULT ('N'); " + // O = texte de type consigne (parametre CONSV)
                     //04/12/2026 jijo fin
                     "SELECT 1");
                 if (Convert.ToInt32(Req(d, "SELECT COUNT(*) FROM dbo.REQCIRCUITROLE").Tables[0].Rows[0][0]) == 0)
@@ -338,6 +360,7 @@ namespace MgRequeteClients.API.Service
             public string Nom = "", Agence = "", Email = "", Na = "";
             public bool Actif;
             public bool Admin => Actif && (Na == "0002" || Na == "0003");
+            public bool Reseau => Actif && Na == "0003"; //04/12/2026 jijo : administrateur reseau (toutes les agences)
         }
 
         private static long? Lng(DataRow r, string col) => r[col] == DBNull.Value ? null : Convert.ToInt64(r[col]);
@@ -454,22 +477,22 @@ namespace MgRequeteClients.API.Service
         }
 
         //04/12/2026 jijo debut : DEV-08 - journal des actions et commentaires
-        private static void Journaliser(clsDonnee d, decimal requete, decimal? indexEtape, string type, string libelle, decimal auteur, decimal? destinataire, string? texte)
+        private static void Journaliser(clsDonnee d, decimal requete, decimal? indexEtape, string type, string libelle, decimal auteur, decimal? destinataire, string? texte, bool consigne = false) //04/12/2026 jijo (consigne)
         {
             Req(d,
-                "INSERT INTO dbo.REQCIRCUITJOURNAL (RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_TEXTE) " +
-                "VALUES (@R, @I, @T, @L, @A, @D, CASE WHEN @X = '' THEN NULL ELSE ENCRYPTBYPASSPHRASE(@K, CAST(@X AS varchar(1000))) END); SELECT 1",
+                "INSERT INTO dbo.REQCIRCUITJOURNAL (RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_TEXTE, CJ_CONSIGNE) " + //04/12/2026 jijo
+                "VALUES (@R, @I, @T, @L, @A, @D, CASE WHEN @X = '' THEN NULL ELSE ENCRYPTBYPASSPHRASE(@K, CAST(@X AS varchar(1000))) END, @CS); SELECT 1", //04/12/2026 jijo
                 ("@R", requete), ("@I", indexEtape), ("@T", type), ("@L", libelle.Length > 120 ? libelle.Substring(0, 120) : libelle), ("@A", auteur), ("@D", destinataire),
-                ("@X", texte ?? ""), ("@K", d.vogCleCryptage));
+                ("@X", texte ?? ""), ("@K", d.vogCleCryptage), ("@CS", consigne && !string.IsNullOrEmpty(texte) ? "O" : "N")); //04/12/2026 jijo
         }
 
         /// <summary>Journal de toutes les requetes (ou d'une seule), classe par requete, du plus ancien au plus recent.</summary>
-        private static Dictionary<decimal, List<clsCircuitEvenement>> LireJournal(clsDonnee d, Definition def, Dictionary<decimal, Compte> comptes, List<Ligne> lignes, decimal? requete = null)
+        private static Dictionary<decimal, List<clsCircuitEvenement>> LireJournal(clsDonnee d, Definition def, Dictionary<decimal, Compte> comptes, List<Ligne> lignes, decimal? requete = null, decimal? me = null, bool voitConsignes = true) //04/12/2026 jijo (me, voitConsignes)
         {
             var res = new Dictionary<decimal, List<clsCircuitEvenement>>();
             DataSet ds = requete.HasValue
-                ? Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL WHERE RQ_CODEREQUETE = @R ORDER BY CJ_ID", ("@K", d.vogCleCryptage), ("@R", requete.Value))
-                : Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL ORDER BY CJ_ID", ("@K", d.vogCleCryptage));
+                ? Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CJ_CONSIGNE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL WHERE RQ_CODEREQUETE = @R ORDER BY CJ_ID", ("@K", d.vogCleCryptage), ("@R", requete.Value)) //04/12/2026 jijo (CJ_CONSIGNE)
+                : Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CJ_CONSIGNE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL ORDER BY CJ_ID", ("@K", d.vogCleCryptage)); //04/12/2026 jijo (CJ_CONSIGNE)
             var etapeDeLigne = lignes.ToDictionary(x => x.Index, x => def.Etapes.FirstOrDefault(e => e.RE_CODEETAPE == x.Etape)?.RE_LIBELLEETAPE ?? x.Etape.ToString());
             foreach (DataRow r in ds.Tables[0].Rows)
             {
@@ -477,11 +500,16 @@ namespace MgRequeteClients.API.Service
                 if (!res.TryGetValue(rq, out List<clsCircuitEvenement>? l)) res[rq] = l = new List<clsCircuitEvenement>();
                 decimal? idx = r["AT_INDEXETAPE"] == DBNull.Value ? null : Convert.ToDecimal(r["AT_INDEXETAPE"]);
                 decimal? dest = r["CU_DESTINATAIRE"] == DBNull.Value ? null : Convert.ToDecimal(r["CU_DESTINATAIRE"]);
+                //04/12/2026 jijo debut : consigne (texte adresse a quelqu'un) : reservee a son auteur et a son destinataire quand « consignes visibles par tous » est desactive (administrateurs / observateurs : voitConsignes)
+                decimal auteur = Convert.ToDecimal(r["CU_AUTEUR"]);
+                bool masque = !voitConsignes && Texte(r, "CJ_CONSIGNE").Trim() == "O" && !(me.HasValue && (auteur == me.Value || (dest.HasValue && dest.Value == me.Value)));
+                //04/12/2026 jijo fin
                 l.Add(new clsCircuitEvenement
                 {
                     TYPE = Texte(r, "CJ_TYPE").Trim(), LIBELLE = Texte(r, "CJ_LIBELLE").Trim(), AUTEUR = Nom(comptes, Convert.ToDecimal(r["CU_AUTEUR"])), DESTINATAIRE = Nom(comptes, dest),
                     ETAPE = idx.HasValue && etapeDeLigne.TryGetValue(idx.Value, out string? et) ? et : "",
-                    DATE = Convert.ToDateTime(r["CJ_DATE"]).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), TEXTE = Texte(r, "TXT").Trim()
+                    DATE = Convert.ToDateTime(r["CJ_DATE"]).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), TEXTE = masque ? "" : Texte(r, "TXT").Trim(), //04/12/2026 jijo (masque)
+                    MASQUE = masque ? "O" : "N" //04/12/2026 jijo
                 });
             }
             return res;
@@ -532,6 +560,7 @@ namespace MgRequeteClients.API.Service
                 rep.MES_ROLES = mes.ToList();
                 rep.EST_OBSERVATEUR = EstObservateur(def, mes);
                 rep.PEUT_UTILISER = rep.CIRCUIT_ACTIF == "O" && (admin || mes.Count > 0);
+                rep.CONSIGNES_VISIBLES = ConsignesVisiblesParTous(d) ? "O" : "N"; //04/12/2026 jijo
                 if (detail && admin)
                 {
                     rep.ROLES = def.Roles;
@@ -678,6 +707,10 @@ namespace MgRequeteClients.API.Service
                     }
                 }
                 EcrireParametre(d, "CIRCT", "CIRCUIT DE TRAITEMENT DES RECLAMATIONS ACTIVE (O/N) : O = SUIT LE CIRCUIT DEFINI, N = FONCTIONNEMENT HABITUEL", saisie.CIRCUIT_ACTIF);
+                //04/12/2026 jijo debut : confidentialite des consignes (vide = inchange)
+                if (saisie.CONSIGNES_VISIBLES == "O" || saisie.CONSIGNES_VISIBLES == "N")
+                    EcrireParametre(d, "CONSV", "CONSIGNES VISIBLES PAR TOUS (O/N) : O = TOUT LE MONDE VOIT, N = SEULS LES ACTEURS CONCERNES", saisie.CONSIGNES_VISIBLES);
+                //04/12/2026 jijo fin
 
                 // avertissement : roles d'etape sans aucun compte
                 Dictionary<decimal, HashSet<string>> rc = LireRolesParCompte(d);
@@ -701,14 +734,33 @@ namespace MgRequeteClients.API.Service
 
         // ------------------------------------------------------------------ boite de travail
 
-        private static clsCircuitLigne VersLigne(Ligne l, Definition def, Dictionary<decimal, Compte> comptes) => new clsCircuitLigne
+        private static clsCircuitLigne VersLigne(Ligne l, Definition def, Dictionary<decimal, Compte> comptes, bool masquerConsigne = false) => new clsCircuitLigne //04/12/2026 jijo (masquerConsigne)
         {
             AT_INDEXETAPE = l.Index.ToString(CultureInfo.InvariantCulture), RE_CODEETAPE = l.Etape,
             ETAPE = def.Etapes.FirstOrDefault(e => e.RE_CODEETAPE == l.Etape)?.RE_LIBELLEETAPE ?? l.Etape.ToString(),
             EXECUTANT = Nom(comptes, l.Executant), ATTRIBUEUR = Nom(comptes, l.Attribueur), STATUT = l.Ouverte && string.IsNullOrEmpty(l.Statut) ? "EN_COURS" : l.Statut,
-            DATE_DEBUT = Date(l.Debut), DATE_FIN = Date(l.Fin), DATE_CLOTURE = Date(l.Cloture), DESCRIPTION = l.Description, OBSERVATION = l.Observation,
+            DATE_DEBUT = Date(l.Debut), DATE_FIN = Date(l.Fin), DATE_CLOTURE = Date(l.Cloture), DESCRIPTION = masquerConsigne ? "" : l.Description, OBSERVATION = l.Observation, //04/12/2026 jijo (masquerConsigne)
+            CONSIGNE_MASQUEE = masquerConsigne && l.Description.Length > 0 ? "O" : "N", //04/12/2026 jijo
             DOCUMENTS = l.Docs //04/12/2026 jijo
         };
+
+        //04/12/2026 jijo debut : perimetre par agence et confidentialite des consignes
+        /// <summary>Agence de la requete = agence du compte client qui l'a deposee ("" si inconnue).</summary>
+        private static string AgenceRequete(clsDonnee d, decimal requete)
+        {
+            DataSet ds = Req(d, "SELECT TOP 1 C.AG_CODEAGENCE FROM dbo.REQREQUETE R JOIN dbo.REQCOMPTEUTILISATEUR C ON C.CU_CODECOMPTEUTULISATEUR = R.CU_CODECOMPTEUTULISATEUR WHERE R.RQ_CODEREQUETE = @R", ("@R", requete));
+            return ds.Tables[0].Rows.Count == 0 ? "" : Texte(ds.Tables[0].Rows[0], "AG_CODEAGENCE").Trim();
+        }
+
+        /// <summary>
+        /// L'appelant a-t-il cette requete dans son perimetre ? Administrateur reseau et observateurs : toutes les agences ; les autres : les requetes de leur agence,
+        /// plus celles ou ils sont intervenus (executant ou attribueur : une requete confiee a quelqu'un d'une autre agence ne doit pas disparaitre de sa boite).
+        /// </summary>
+        private static bool DansPerimetre(Compte moi, bool observateur, string agenceRequete, List<Ligne>? lignes, decimal me) =>
+            moi.Reseau || observateur || agenceRequete == moi.Agence || (lignes != null && lignes.Any(x => x.Executant == me || x.Attribueur == me));
+
+        private static bool ConsignesVisiblesParTous(clsDonnee d) => !LireParametre(d, "CONSV", "O").Equals("N", StringComparison.OrdinalIgnoreCase);
+        //04/12/2026 jijo fin
 
         /// <summary>04/12/2026 jijo : premiere etape du circuit = celle ouverte par la transition de depart ; c'est elle qui donne l'avis de recevabilite.</summary>
         private static long? PremiereEtape(Definition def) =>
@@ -740,7 +792,7 @@ namespace MgRequeteClients.API.Service
         }
 
         /// <summary>Requetes en cours : ce que l'appelant peut faire (a agir en premier) et ce qu'il suit. Les administrateurs et observateurs voient tout.</summary>
-        public clsCircuit Boite(string appelant, bool cloturees = false) //04/12/2026 jijo (etait : Boite(string appelant))
+        public clsCircuit Boite(string appelant, bool cloturees = false, string agenceFiltre = "") //04/12/2026 jijo (etait : Boite(string appelant))
         {
             var rep = new clsCircuit();
             clsDonnee d = NouvelleConnexion();
@@ -765,6 +817,19 @@ namespace MgRequeteClients.API.Service
                 rep.MES_ROLES = mes.ToList();
                 rep.EST_OBSERVATEUR = EstObservateur(def, mes);
                 rep.PEUT_UTILISER = rep.CIRCUIT_ACTIF == "O" && (admin || mes.Count > 0);
+                //04/12/2026 jijo debut : perimetre par agence (administrateur reseau et observateurs : toutes ; filtre d'agence = administrateur reseau) et confidentialite des consignes
+                bool observateur = EstObservateur(def, mes);
+                bool voitConsignes = ConsignesVisiblesParTous(d) || admin || observateur;
+                rep.CONSIGNES_VISIBLES = ConsignesVisiblesParTous(d) ? "O" : "N";
+                rep.EST_RESEAU = moi.Reseau;
+                rep.MON_AGENCE = moi.Agence;
+                var libellesAgences = new Dictionary<string, string>();
+                foreach (DataRow ra in Req(d, "SELECT AG_CODEAGENCE, AG_RAISONSOCIAL FROM dbo.AGENCE ORDER BY AG_CODEAGENCE").Tables[0].Rows)
+                    libellesAgences[Texte(ra, "AG_CODEAGENCE").Trim()] = Texte(ra, "AG_RAISONSOCIAL").Trim();
+                if (moi.Reseau) rep.AGENCES = libellesAgences.Select(kv => new clsCircuitAgence { AG_CODEAGENCE = kv.Key, AG_LIBELLE = kv.Value }).ToList();
+                string filtreAgence = moi.Reseau ? (agenceFiltre ?? "").Trim() : "";
+                Func<Ligne, clsCircuitLigne> versLigne = l => VersLigne(l, def, comptes, !voitConsignes && l.Executant != me && l.Attribueur != me);
+                //04/12/2026 jijo fin
 
                 //04/12/2026 jijo debut : consultation des requetes CLOTUREES (historique et fichiers deposes) : tout pour les administrateurs / observateurs, sinon celles ou l'appelant est intervenu (executant ou attribueur)
                 if (cloturees)
@@ -774,9 +839,10 @@ namespace MgRequeteClients.API.Service
                     {
                         List<Ligne> toutesLignes = LireLignes(d, null, true); //04/12/2026 jijo (DEV-08 : lignes aussi utiles au journal)
                         var parReq = toutesLignes.GroupBy(l => l.Requete).ToDictionary(g => g.Key, g => g.ToList());
-                        var journauxClot = LireJournal(d, def, comptes, toutesLignes); //04/12/2026 jijo : DEV-08
+                        var journauxClot = LireJournal(d, def, comptes, toutesLignes, null, me, voitConsignes); //04/12/2026 jijo : DEV-08 (me, voitConsignes)
                         DataSet rc = Req(d,
                             "SELECT TOP 300 R.RQ_CODEREQUETE, R.RQ_DATESAISIEREQUETE, R.RQ_DATECLOTUREREQUETE, ISNULL(R.RS_CODESTATUTRECEVABILITE, '') AS RS, ISNULL(R.RQ_OBSERVATIONCLOTUREDEFINITIVE, '') AS CLOT, ISNULL(T.TR_LIBELLETYEREQUETE, '') AS TYPE_REQ, " +
+                            "ISNULL((SELECT TOP 1 CA.AG_CODEAGENCE FROM dbo.REQCOMPTEUTILISATEUR CA WHERE CA.CU_CODECOMPTEUTULISATEUR = R.CU_CODECOMPTEUTULISATEUR), '') AS AGENCE, " + //04/12/2026 jijo
                             "ISNULL(CAST(DECRYPTBYPASSPHRASE(@K, R.RQ_DESCRIPTIONREQUETE) AS varchar(1000)), CAST(R.RQ_DESCRIPTIONREQUETE AS varchar(1000))) AS DESCR, " +
                             "ISNULL((SELECT TOP 1 C.CU_NOMUTILISATEUR FROM dbo.FT_REQCOMPTEUTILISATEUR(@K) C WHERE CONVERT(decimal(35,0), C.CU_CODECOMPTEUTULISATEUR) = R.CU_CODECOMPTEUTULISATEUR), '') AS CLIENT " +
                             "FROM dbo.REQREQUETE R LEFT JOIN dbo.REQTYPEREQUETE T ON T.TR_CODETYEREQUETE = R.TR_CODETYEREQUETE " +
@@ -786,15 +852,20 @@ namespace MgRequeteClients.API.Service
                             decimal code = Convert.ToDecimal(r["RQ_CODEREQUETE"]);
                             if (!parReq.TryGetValue(code, out List<Ligne>? ls)) continue;
                             if (!voitTout && !ls.Any(x => x.Executant == me || x.Attribueur == me)) continue;
+                            string agenceClot = Texte(r, "AGENCE").Trim(); //04/12/2026 jijo debut
+                            if (!DansPerimetre(moi, observateur, agenceClot, ls, me)) continue;
+                            if (filtreAgence.Length > 0 && agenceClot != filtreAgence) continue;
+                            //04/12/2026 jijo fin
                             string description = Texte(r, "DESCR").Trim();
                             clot.Add(new clsCircuitTache
                             {
+                                AGENCE = agenceClot, AGENCE_LIBELLE = libellesAgences.TryGetValue(agenceClot, out string? libAgClot) ? libAgClot : "", //04/12/2026 jijo
                                 RQ_CODEREQUETE = code.ToString(CultureInfo.InvariantCulture), CLIENT = Texte(r, "CLIENT").Trim(), TYPE_REQUETE = Texte(r, "TYPE_REQ").Trim(),
                                 DATE_REQUETE = Date(Dt(r, "RQ_DATESAISIEREQUETE")), DESCRIPTION_REQUETE = description.Length > 400 ? description.Substring(0, 400) + "…" : description,
                                 JOURNAL = JournalDe(journauxClot, code), //04/12/2026 jijo : DEV-08
                                 AVIS = LibelleAvis(Texte(r, "RS").Trim()), ETAPE = "Requête clôturée", STATUT = "CLOTUREE", A_AGIR = "N", DATE_FIN = Date(Dt(r, "RQ_DATECLOTUREREQUETE")),
                                 DESCRIPTION = Texte(r, "CLOT").Trim(), OBSERVATION = ls.OrderByDescending(x => x.Index).Select(x => x.Observation).FirstOrDefault(x => x.Length > 0) ?? "",
-                                HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
+                                HISTORIQUE = ls.Select(versLigne).ToList() //04/12/2026 jijo (etait : VersLigne(x, def, comptes))
                             });
                         }
                     }
@@ -807,7 +878,7 @@ namespace MgRequeteClients.API.Service
 
                 List<Ligne> lignes = LireLignes(d, null);
                 var parRequete = lignes.GroupBy(l => l.Requete).ToDictionary(g => g.Key, g => g.ToList());
-                var journaux = LireJournal(d, def, comptes, lignes); //04/12/2026 jijo : DEV-08
+                var journaux = LireJournal(d, def, comptes, lignes, null, me, voitConsignes); //04/12/2026 jijo : DEV-08 (me, voitConsignes)
                 bool observateurSeul = EstObservateur(def, mes) && !admin; //04/12/2026 jijo : DEV-08
                 rep.DESTINATAIRES = comptes.Values.Where(c => c.Actif && c.Code != me && (c.Admin || (rolesComptes.TryGetValue(c.Code, out HashSet<string>? rc2) && rc2.Count > 0)))
                     .OrderBy(c => c.Nom).Select(c => new clsCircuitCompte { CU_CODECOMPTEUTULISATEUR = c.Code.ToString(CultureInfo.InvariantCulture), CU_NOMUTILISATEUR = c.Nom, AG_CODEAGENCE = c.Agence,
@@ -815,6 +886,7 @@ namespace MgRequeteClients.API.Service
 
                 DataSet req = Req(d,
                     "SELECT TOP 500 R.RQ_CODEREQUETE, R.RQ_DATESAISIEREQUETE, ISNULL(R.RS_CODESTATUTRECEVABILITE, '') AS RS, ISNULL(T.TR_LIBELLETYEREQUETE, '') AS TYPE_REQ, " + //04/12/2026 jijo (RS)
+                    "ISNULL((SELECT TOP 1 CA.AG_CODEAGENCE FROM dbo.REQCOMPTEUTILISATEUR CA WHERE CA.CU_CODECOMPTEUTULISATEUR = R.CU_CODECOMPTEUTULISATEUR), '') AS AGENCE, " + //04/12/2026 jijo
                     "ISNULL(CAST(DECRYPTBYPASSPHRASE(@K, R.RQ_DESCRIPTIONREQUETE) AS varchar(1000)), CAST(R.RQ_DESCRIPTIONREQUETE AS varchar(1000))) AS DESCR, " +
                     "ISNULL((SELECT TOP 1 C.CU_NOMUTILISATEUR FROM dbo.FT_REQCOMPTEUTILISATEUR(@K) C WHERE CONVERT(decimal(35,0), C.CU_CODECOMPTEUTULISATEUR) = R.CU_CODECOMPTEUTULISATEUR), '') AS CLIENT " +
                     "FROM dbo.REQREQUETE R LEFT JOIN dbo.REQTYPEREQUETE T ON T.TR_CODETYEREQUETE = R.TR_CODETYEREQUETE " +
@@ -827,13 +899,19 @@ namespace MgRequeteClients.API.Service
                     ls ??= new List<Ligne>();
                     string description = Texte(r, "DESCR").Trim();
                     string rs = Texte(r, "RS").Trim(); //04/12/2026 jijo
+                    //04/12/2026 jijo debut : perimetre par agence
+                    string agenceReq = Texte(r, "AGENCE").Trim();
+                    if (!DansPerimetre(moi, observateur, agenceReq, ls, me)) continue;
+                    if (filtreAgence.Length > 0 && agenceReq != filtreAgence) continue;
+                    //04/12/2026 jijo fin
                     var baseTache = new Func<clsCircuitTache>(() => new clsCircuitTache
                     {
+                        AGENCE = agenceReq, AGENCE_LIBELLE = libellesAgences.TryGetValue(agenceReq, out string? libAg) ? libAg : "", //04/12/2026 jijo
                         AVIS = LibelleAvis(rs), //04/12/2026 jijo
                         JOURNAL = JournalDe(journaux, code), PEUT_COMMENTER = PeutCommenter(ls, me, admin, observateurSeul, mes.Count) ? "O" : "N", //04/12/2026 jijo : DEV-08
                         RQ_CODEREQUETE = code.ToString(CultureInfo.InvariantCulture), CLIENT = Texte(r, "CLIENT").Trim(), TYPE_REQUETE = Texte(r, "TYPE_REQ").Trim(),
                         DATE_REQUETE = Date(Dt(r, "RQ_DATESAISIEREQUETE")), DESCRIPTION_REQUETE = description.Length > 400 ? description.Substring(0, 400) + "…" : description,
-                        HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
+                        HISTORIQUE = ls.Select(versLigne).ToList() //04/12/2026 jijo (etait : VersLigne(x, def, comptes))
                     });
                     List<Ligne> ouvertes = ls.Where(x => x.Ouverte).ToList();
                     if (ls.Count == 0)
@@ -873,7 +951,8 @@ namespace MgRequeteClients.API.Service
                         if (acts.Count == 0 && !voitTout && !concerne) continue;
                         clsCircuitTache t = baseTache();
                         t.AVIS_POSSIBLE = l.Etape == PremiereEtape(def) && l.Executant == me && l.StatutEffectif == "EN_COURS" ? "O" : "N"; //04/12/2026 jijo
-                        clsCircuitLigne v = VersLigne(l, def, comptes);
+                        clsCircuitLigne v = versLigne(l); //04/12/2026 jijo (etait : VersLigne(l, def, comptes))
+                        t.CONSIGNE_MASQUEE = v.CONSIGNE_MASQUEE; //04/12/2026 jijo
                         t.AT_INDEXETAPE = v.AT_INDEXETAPE; t.RE_CODEETAPE = l.Etape; t.ETAPE = v.ETAPE; t.STATUT = v.STATUT; t.EXECUTANT = v.EXECUTANT; t.ATTRIBUEUR = v.ATTRIBUEUR;
                         t.DATE_DEBUT = v.DATE_DEBUT; t.DATE_FIN = v.DATE_FIN; t.DESCRIPTION = v.DESCRIPTION; t.OBSERVATION = v.OBSERVATION;
                         t.ACTIONS = acts; t.A_AGIR = acts.Count > 0 ? "O" : "N";
@@ -899,7 +978,7 @@ namespace MgRequeteClients.API.Service
                         JOURNAL = JournalDe(journaux, code), //04/12/2026 jijo : DEV-08
                         AVIS = LibelleAvis(Texte(r, "RS").Trim()), ETAPE = "Résultat à prendre en compte", STATUT = "RESULTAT", A_AGIR = "O", DATE_FIN = Date(Dt(r, "RQ_DATECLOTUREREQUETE")),
                         DESCRIPTION = Texte(r, "CLOT").Trim(), OBSERVATION = ls.OrderByDescending(x => x.Index).Select(x => x.Observation).FirstOrDefault(x => x.Length > 0) ?? "",
-                        HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
+                        HISTORIQUE = ls.Select(versLigne).ToList() //04/12/2026 jijo (etait : VersLigne(x, def, comptes))
                     };
                     tr.ACTIONS.Add(new clsCircuitAction { CT_ID = ID_RESULTAT_LU, CT_LIBELLE = "J'ai pris connaissance du résultat", CT_ACTION = "V", CT_MOTIF = "N" });
                     taches.Add(tr);
@@ -1042,6 +1121,7 @@ namespace MgRequeteClients.API.Service
                 if (texte.Length > 900) return Refus(d, rep, "Le commentaire ne peut pas dépasser 900 caractères.");
                 List<Ligne> lignes = LireLignes(d, codeRequete.ToString(CultureInfo.InvariantCulture), true);
                 if (!PeutCommenter(lignes, me, moi.Admin, EstObservateur(def, mes), mes.Count)) return Refus(d, rep, "Vous ne pouvez pas commenter cette requête.", "GNE0286");
+                if (!DansPerimetre(moi, EstObservateur(def, mes), AgenceRequete(d, codeRequete), lignes, me)) return Refus(d, rep, "Cette requête relève d'une autre agence : vous ne pouvez pas la commenter.", "GNE0286"); //04/12/2026 jijo
 
                 decimal? idx = null;
                 if (decimal.TryParse(dem.AT_INDEXETAPE, NumberStyles.None, CultureInfo.InvariantCulture, out decimal demandee) && lignes.Any(x => x.Index == demandee)) idx = demandee;
@@ -1056,7 +1136,7 @@ namespace MgRequeteClients.API.Service
                     destinataire = choisi;
                 }
 
-                Journaliser(d, codeRequete, idx, "C", "Commentaire", me, destinataire, texte);
+                Journaliser(d, codeRequete, idx, "C", "Commentaire", me, destinataire, texte, destinataire.HasValue); //04/12/2026 jijo (consigne : commentaire adresse a quelqu'un)
                 if (destinataire.HasValue && destinataire.Value != me)
                 {
                     try
@@ -1076,6 +1156,44 @@ namespace MgRequeteClients.API.Service
             {
                 try { d.pvgTerminerTransaction(true); } catch { }
                 Log.Error("Circuit : commentaire en echec : ", ex);
+                rep.clsResultat = Resultat(false, "Une erreur est survenue. Veuillez réessayer plus tard.");
+                return rep;
+            }
+        }
+        //04/12/2026 jijo fin
+
+        //04/12/2026 jijo debut : rapport de l'executant SANS fichier (en circuit actif, l'ancien « Valider » est refuse et le depot de fichier exigeait une piece jointe ; en mode classique le fichier est facultatif)
+        /// <summary>Enregistre l'observation de l'executant sur sa ligne d'etape ouverte (RQ_CODEREQUETE, AT_INDEXETAPE, COMMENTAIRE). N'ajoute aucun fichier, ne change ni l'etape ni le statut.</summary>
+        public clsCircuit Rapport(string appelant, clsCircuit dem)
+        {
+            var rep = new clsCircuit();
+            clsDonnee d = NouvelleConnexion();
+            try
+            {
+                d.pvgDemarrerTransaction();
+                if (!EstActif(d)) return Refus(d, rep, "Le circuit de traitement n'est pas activé.");
+                Dictionary<decimal, Compte> comptes = LireComptes(d);
+                if (!decimal.TryParse(appelant, NumberStyles.None, CultureInfo.InvariantCulture, out decimal me) || !comptes.TryGetValue(me, out Compte? moi) || !moi.Actif)
+                    return Refus(d, rep, "Accès refusé.", "GNE0286");
+                if (!decimal.TryParse(dem.RQ_CODEREQUETE, NumberStyles.None, CultureInfo.InvariantCulture, out decimal codeRequete)) return Refus(d, rep, "Requête inconnue.");
+                if (!decimal.TryParse(dem.AT_INDEXETAPE, NumberStyles.None, CultureInfo.InvariantCulture, out decimal indexEtape)) return Refus(d, rep, "Étape inconnue.");
+                string texte = (dem.COMMENTAIRE ?? "").Trim();
+                if (texte.Length > 900) return Refus(d, rep, "Le rapport ne peut pas dépasser 900 caractères.");
+                Ligne? l = LireLignes(d, codeRequete.ToString(CultureInfo.InvariantCulture)).FirstOrDefault(x => x.Index == indexEtape && x.Ouverte);
+                if (l == null || l.Executant != me || l.StatutEffectif != "EN_COURS")
+                    return Refus(d, rep, "Vous ne pouvez enregistrer un rapport que sur une étape en cours qui vous est confiée.", "GNE0286");
+                if (texte.Length > 0)
+                    Req(d, "UPDATE dbo.REQREQUETEETAPE SET AT_OBSERVATION = ENCRYPTBYPASSPHRASE(@K, CAST(@O AS varchar(1000))) WHERE AT_INDEXETAPE = @I; SELECT 1",
+                        ("@K", d.vogCleCryptage), ("@O", texte), ("@I", l.Index));
+                Log.Info("Circuit : compte " + appelant + " - rapport (sans fichier) sur la requete " + codeRequete + ", etape " + indexEtape + ".");
+                d.pvgTerminerTransaction(false);
+                rep.clsResultat = Resultat(true, "Rapport enregistré.");
+                return rep;
+            }
+            catch (Exception ex)
+            {
+                try { d.pvgTerminerTransaction(true); } catch { }
+                Log.Error("Circuit : rapport en echec : ", ex);
                 rep.clsResultat = Resultat(false, "Une erreur est survenue. Veuillez réessayer plus tard.");
                 return rep;
             }
@@ -1122,6 +1240,8 @@ namespace MgRequeteClients.API.Service
                 clsCircuitTransition? t = def.Transitions.FirstOrDefault(x => x.CT_ID == dem.CT_ID);
                 if (t == null || t.CT_ACTIF != "O") return Refus(d, rep, "Action inconnue ou désactivée.");
                 List<Ligne> lignes = LireLignes(d, codeRequete.ToString(CultureInfo.InvariantCulture));
+                //04/12/2026 jijo : on n'agit que dans son agence (administrateur reseau : toutes) ou sur une requete ou l'on est deja intervenu
+                if (!DansPerimetre(moi, EstObservateur(def, mes), AgenceRequete(d, codeRequete), lignes, me)) return Refus(d, rep, "Cette requête relève d'une autre agence : vous ne pouvez pas agir dessus.", "GNE0286");
                 Ligne? l = null;
                 if (t.CT_SOURCE != null)
                 {
@@ -1256,7 +1376,7 @@ namespace MgRequeteClients.API.Service
                 //04/12/2026 jijo debut : DEV-08 - trace de l'action (auteur, date, destinataire, commentaire)
                 decimal? indexJournal = l != null ? l.Index : (indexNouvelle != null ? decimal.Parse(indexNouvelle, CultureInfo.InvariantCulture) : (decimal?)null);
                 decimal? destJournal = destinataire ?? (t.CT_CIBLE == null && t.CT_CLOTURE != "O" ? l?.Attribueur : null);
-                Journaliser(d, codeRequete, indexJournal, t.CT_CLOTURE == "O" ? "K" : t.CT_ACTION, t.CT_LIBELLE, me, destJournal, commentaire);
+                Journaliser(d, codeRequete, indexJournal, t.CT_CLOTURE == "O" ? "K" : t.CT_ACTION, t.CT_LIBELLE, me, destJournal, commentaire, t.CT_CIBLE != null); //04/12/2026 jijo (consigne : le texte adresse a l'acteur suivant)
                 //04/12/2026 jijo fin
                 Log.Info("Circuit : compte " + appelant + " - « " + t.CT_LIBELLE + " » sur la requete " + codeRequete + (indexNouvelle != null ? " (nouvelle ligne " + indexNouvelle + ")" : "") + ".");
                 d.pvgTerminerTransaction(false);
