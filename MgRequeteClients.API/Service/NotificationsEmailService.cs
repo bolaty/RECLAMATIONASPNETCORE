@@ -72,6 +72,7 @@ namespace MgRequeteClients.API.Service
         public const string CIRCUIT = "CIRCUIT";       //03/12/2026 jijo DEV-02 : circuit de traitement, action attendue du destinataire de l'etape
         public const string CIRCUITNR = "CIRCUITNR";   //04/12/2026 jijo DEV-02 : requete jugee non recevable, complement attendu du Charge
         public const string CIRCUITRES = "CIRCUITRES"; //04/12/2026 jijo DEV-02 : resultat de la requete disponible pour le Charge
+        public const string CIRCUITCOM = "CIRCUITCOM"; //04/12/2026 jijo DEV-08 : commentaire adresse a un acteur du circuit
 
         private const string V_NOM = "[nom du client]";
         private const string V_DATE = "[date de réclamation]";
@@ -143,6 +144,12 @@ namespace MgRequeteClients.API.Service
                 Code = CIRCUITRES, Destinataire = "ADMIN", Libelle = "Circuit de traitement : résultat disponible (envoyé au chargé de réclamation quand la requête est clôturée)",
                 Sujet = "Résultat de la réclamation n° " + V_NUM + " disponible",
                 Corps = "Bonjour,\r\n\r\nLe traitement de la réclamation n° " + V_NUM + " (client : " + V_NOM + ") est terminé et a été validé.\r\nRésultat : " + V_DESC + "\r\n\r\nMerci d'en prendre connaissance depuis l'écran « Circuit » : " + V_LIEN,
+                Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_LIEN } },
+            //04/12/2026 jijo : DEV-08 - commentaire adresse a un acteur du circuit
+            new DefModele {
+                Code = CIRCUITCOM, Destinataire = "ADMIN", Libelle = "Circuit de traitement : commentaire reçu (envoyé à l'acteur à qui un commentaire est adressé)",
+                Sujet = "Nouveau commentaire - réclamation n° " + V_NUM,
+                Corps = "Bonjour,\r\n\r\nUn commentaire vous est adressé sur la réclamation n° " + V_NUM + " (client : " + V_NOM + ").\r\nÉtape concernée : « " + V_ETAPE + " ».\r\nCommentaire : " + V_DESC + "\r\n\r\nConsultez la requête depuis l'écran « Circuit » : " + V_LIEN,
                 Variables = new[] { V_NUM, V_NOM, V_ETAPE, V_DESC, V_AGENT, V_FIN, V_LIEN } },
             //04/12/2026 jijo fin
         };
@@ -440,6 +447,24 @@ namespace MgRequeteClients.API.Service
             return ComposerPourAdmins(d, modele, e, new[] { emailDestinataire.Trim() }).FirstOrDefault();
         }
         //03/12/2026 jijo
+
+        //04/12/2026 jijo debut : DEV-08 - e-mail « commentaire recu » ; si la requete n'est pas encore orientee (aucune etape), il est compose a partir de la requete seule
+        public EmailPret? PreparerEmailCommentaire(clsDonnee d, string codeRequete, string? indexEtape, string emailDestinataire, string texte)
+        {
+            if (!string.IsNullOrEmpty(indexEtape)) return PreparerEmailCircuit(d, indexEtape, emailDestinataire, texte, CIRCUITCOM);
+            clsModeleEmail? modele = LireModele(d, CIRCUITCOM);
+            if (modele == null || modele.ME_ACTIF != "O" || !(emailDestinataire ?? "").Contains('@')) return null;
+            DataSet ds = Req(d,
+                "SELECT R.RQ_CODEREQUETE, " +
+                "(SELECT TOP 1 C.CU_NOMUTILISATEUR FROM dbo.FT_REQCOMPTEUTILISATEUR(@K) C WHERE CONVERT(decimal(35,0), C.CU_CODECOMPTEUTULISATEUR) = R.CU_CODECOMPTEUTULISATEUR) AS CLIENT, " +
+                "(SELECT TOP 1 C.AG_CODEAGENCE FROM dbo.FT_REQCOMPTEUTILISATEUR(@K) C WHERE CONVERT(decimal(35,0), C.CU_CODECOMPTEUTULISATEUR) = R.CU_CODECOMPTEUTULISATEUR) AS AGENCE " +
+                "FROM dbo.REQREQUETE R WHERE R.RQ_CODEREQUETE = @R", ("@K", d.vogCleCryptage), ("@R", codeRequete));
+            if (ds.Tables[0].Rows.Count == 0) return null;
+            DataRow r = ds.Tables[0].Rows[0];
+            var e = new DonneesEtape { CodeRequete = Texte(r, "RQ_CODEREQUETE"), Client = Texte(r, "CLIENT").Trim(), Agence = Texte(r, "AGENCE").Trim(), Etape = "pas encore orientée", Description = texte.Trim(), Fin = new DateTime(1900, 1, 1) };
+            return ComposerPourAdmins(d, modele, e, new[] { emailDestinataire.Trim() }).FirstOrDefault();
+        }
+        //04/12/2026 jijo fin
 
         // ------------------------------------------------------------------ relances automatiques (DEV-07)
 

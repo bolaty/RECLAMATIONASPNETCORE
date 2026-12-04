@@ -57,6 +57,11 @@ namespace MgRequeteClients.API.Controller
         public IActionResult pvgCircuitBoite([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>
             Executer(data, "pvgCircuitBoite", (s, d, appelant) => s.Boite(appelant, d.CLOTUREES == "O")); //04/12/2026 jijo (etait : s.Boite(appelant))
 
+        /// <summary>04/12/2026 jijo (DEV-08) : commentaire libre sur une requete en cours (RQ_CODEREQUETE, COMMENTAIRE, AT_INDEXETAPE et CU_DESTINATAIRE facultatifs).</summary>
+        [HttpPost("pvgCircuitCommenter")]
+        public IActionResult pvgCircuitCommenter([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>
+            Executer(data, "pvgCircuitCommenter", (s, d, appelant) => s.Commenter(appelant, d));
+
         /// <summary>Execute une action du circuit sur une requete.</summary>
         [HttpPost("pvgCircuitAction")]
         public IActionResult pvgCircuitAction([FromBody] RequeteClientsClasseController.ObjetsWrapper<clsCircuit> data) =>

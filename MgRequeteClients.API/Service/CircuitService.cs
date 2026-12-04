@@ -87,6 +87,20 @@ namespace MgRequeteClients.API.Service
         public List<string> DOCUMENTS { get; set; } = new List<string>(); //04/12/2026 jijo : noms des fichiers deposes a cette etape (lien = LIEN_FICHIERS + nom)
     }
 
+    //04/12/2026 jijo debut : DEV-08 - journal des actions et commentaires d'une requete
+    /// <summary>Un evenement du journal d'une requete : commentaire libre ou action du circuit (transmission, validation, rejet, cloture...).</summary>
+    public class clsCircuitEvenement
+    {
+        public string TYPE { get; set; } = "";               // C commentaire, S transmission, V validation, R rejet, K cloture, N non recevable, L resultat pris en compte
+        public string LIBELLE { get; set; } = "";
+        public string AUTEUR { get; set; } = "";
+        public string DESTINATAIRE { get; set; } = "";
+        public string ETAPE { get; set; } = "";
+        public string DATE { get; set; } = "";               // jj/mm/aaaa hh:mm
+        public string TEXTE { get; set; } = "";
+    }
+    //04/12/2026 jijo fin
+
     /// <summary>Une requete a suivre ou a traiter par l'appelant.</summary>
     public class clsCircuitTache
     {
@@ -110,6 +124,8 @@ namespace MgRequeteClients.API.Service
         public string AVIS_POSSIBLE { get; set; } = "N";      //04/12/2026 jijo : O = l'appelant peut donner l'avis de recevabilite sur cette requete (ecrans Reclamations / Plaintes)
         public List<clsCircuitAction> ACTIONS { get; set; } = new List<clsCircuitAction>();
         public List<clsCircuitLigne> HISTORIQUE { get; set; } = new List<clsCircuitLigne>();
+        public List<clsCircuitEvenement> JOURNAL { get; set; } = new List<clsCircuitEvenement>(); //04/12/2026 jijo : DEV-08
+        public string PEUT_COMMENTER { get; set; } = "N";                                       //04/12/2026 jijo : DEV-08 - O = l'appelant peut ajouter un commentaire a cette requete
     }
 
     /// <summary>Enveloppe unique des appels du circuit (entree et sortie).</summary>
@@ -129,6 +145,7 @@ namespace MgRequeteClients.API.Service
         public bool PEUT_UTILISER { get; set; }               // actif ET (au moins un role ou administrateur) : affiche l'ecran « Circuit »
         // boite de travail
         public List<clsCircuitTache>? TACHES { get; set; }
+        public List<clsCircuitCompte>? DESTINATAIRES { get; set; } //04/12/2026 jijo : DEV-08 - acteurs du circuit a qui adresser un commentaire (renvoye par pvgCircuitBoite)
         public string CLOTUREES { get; set; } = "";           //04/12/2026 jijo : en entree de pvgCircuitBoite, « O » = renvoyer les requetes CLOTUREES (consultation) au lieu des requetes en cours
         public string LIEN_FICHIERS { get; set; } = "";       //04/12/2026 jijo : debut du lien des fichiers deposes (meme parametre que l'ancien mode : ApiEndpoints:URL_ROOT_DOSSIER)
         // execution d'une action
@@ -253,6 +270,12 @@ namespace MgRequeteClients.API.Service
                     "IF OBJECT_ID(N'dbo.REQCIRCUITRESULTAT', N'U') IS NULL CREATE TABLE dbo.REQCIRCUITRESULTAT (" +
                     "RQ_CODEREQUETE decimal(35,0) NOT NULL, CU_CODECOMPTEUTULISATEUR decimal(35,0) NOT NULL, RR_DATE datetime NOT NULL CONSTRAINT DF_REQCIRCUITRESULTAT_DATE DEFAULT (GETDATE()), " +
                     "RR_LU char(1) NOT NULL CONSTRAINT DF_REQCIRCUITRESULTAT_LU DEFAULT ('N'), RR_DATELECTURE datetime NULL, CONSTRAINT PK_REQCIRCUITRESULTAT PRIMARY KEY (RQ_CODEREQUETE)); " +
+                    //04/12/2026 jijo fin
+                    //04/12/2026 jijo debut : DEV-08 - journal des actions et commentaires (meme definition que SQL/DEV-08_journal.sql)
+                    "IF OBJECT_ID(N'dbo.REQCIRCUITJOURNAL', N'U') IS NULL BEGIN CREATE TABLE dbo.REQCIRCUITJOURNAL (" +
+                    "CJ_ID bigint IDENTITY(1,1) NOT NULL, RQ_CODEREQUETE decimal(35,0) NOT NULL, AT_INDEXETAPE decimal(35,0) NULL, CJ_TYPE char(1) NOT NULL, CJ_LIBELLE varchar(120) NOT NULL, " +
+                    "CU_AUTEUR decimal(35,0) NOT NULL, CU_DESTINATAIRE decimal(35,0) NULL, CJ_TEXTE varbinary(8000) NULL, CJ_DATE datetime NOT NULL CONSTRAINT DF_REQCIRCUITJOURNAL_DATE DEFAULT (GETDATE()), " +
+                    "CONSTRAINT PK_REQCIRCUITJOURNAL PRIMARY KEY (CJ_ID)); CREATE INDEX IX_REQCIRCUITJOURNAL_REQUETE ON dbo.REQCIRCUITJOURNAL (RQ_CODEREQUETE); END; " +
                     //04/12/2026 jijo fin
                     "SELECT 1");
                 if (Convert.ToInt32(Req(d, "SELECT COUNT(*) FROM dbo.REQCIRCUITROLE").Tables[0].Rows[0][0]) == 0)
@@ -429,6 +452,48 @@ namespace MgRequeteClients.API.Service
             //04/12/2026 jijo fin
             return res;
         }
+
+        //04/12/2026 jijo debut : DEV-08 - journal des actions et commentaires
+        private static void Journaliser(clsDonnee d, decimal requete, decimal? indexEtape, string type, string libelle, decimal auteur, decimal? destinataire, string? texte)
+        {
+            Req(d,
+                "INSERT INTO dbo.REQCIRCUITJOURNAL (RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_TEXTE) " +
+                "VALUES (@R, @I, @T, @L, @A, @D, CASE WHEN @X = '' THEN NULL ELSE ENCRYPTBYPASSPHRASE(@K, CAST(@X AS varchar(1000))) END); SELECT 1",
+                ("@R", requete), ("@I", indexEtape), ("@T", type), ("@L", libelle.Length > 120 ? libelle.Substring(0, 120) : libelle), ("@A", auteur), ("@D", destinataire),
+                ("@X", texte ?? ""), ("@K", d.vogCleCryptage));
+        }
+
+        /// <summary>Journal de toutes les requetes (ou d'une seule), classe par requete, du plus ancien au plus recent.</summary>
+        private static Dictionary<decimal, List<clsCircuitEvenement>> LireJournal(clsDonnee d, Definition def, Dictionary<decimal, Compte> comptes, List<Ligne> lignes, decimal? requete = null)
+        {
+            var res = new Dictionary<decimal, List<clsCircuitEvenement>>();
+            DataSet ds = requete.HasValue
+                ? Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL WHERE RQ_CODEREQUETE = @R ORDER BY CJ_ID", ("@K", d.vogCleCryptage), ("@R", requete.Value))
+                : Req(d, "SELECT RQ_CODEREQUETE, AT_INDEXETAPE, CJ_TYPE, CJ_LIBELLE, CU_AUTEUR, CU_DESTINATAIRE, CJ_DATE, CAST(DECRYPTBYPASSPHRASE(@K, CJ_TEXTE) AS varchar(1000)) AS TXT FROM dbo.REQCIRCUITJOURNAL ORDER BY CJ_ID", ("@K", d.vogCleCryptage));
+            var etapeDeLigne = lignes.ToDictionary(x => x.Index, x => def.Etapes.FirstOrDefault(e => e.RE_CODEETAPE == x.Etape)?.RE_LIBELLEETAPE ?? x.Etape.ToString());
+            foreach (DataRow r in ds.Tables[0].Rows)
+            {
+                decimal rq = Convert.ToDecimal(r["RQ_CODEREQUETE"]);
+                if (!res.TryGetValue(rq, out List<clsCircuitEvenement>? l)) res[rq] = l = new List<clsCircuitEvenement>();
+                decimal? idx = r["AT_INDEXETAPE"] == DBNull.Value ? null : Convert.ToDecimal(r["AT_INDEXETAPE"]);
+                decimal? dest = r["CU_DESTINATAIRE"] == DBNull.Value ? null : Convert.ToDecimal(r["CU_DESTINATAIRE"]);
+                l.Add(new clsCircuitEvenement
+                {
+                    TYPE = Texte(r, "CJ_TYPE").Trim(), LIBELLE = Texte(r, "CJ_LIBELLE").Trim(), AUTEUR = Nom(comptes, Convert.ToDecimal(r["CU_AUTEUR"])), DESTINATAIRE = Nom(comptes, dest),
+                    ETAPE = idx.HasValue && etapeDeLigne.TryGetValue(idx.Value, out string? et) ? et : "",
+                    DATE = Convert.ToDateTime(r["CJ_DATE"]).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), TEXTE = Texte(r, "TXT").Trim()
+                });
+            }
+            return res;
+        }
+
+        private static List<clsCircuitEvenement> JournalDe(Dictionary<decimal, List<clsCircuitEvenement>> journaux, decimal requete) =>
+            journaux.TryGetValue(requete, out List<clsCircuitEvenement>? l) ? l : new List<clsCircuitEvenement>();
+
+        /// <summary>Peut commenter : l'administrateur, toute personne intervenue sur la requete (executant ou attribueur), ou, avant l'orientation, tout titulaire d'un role ; jamais un simple observateur.</summary>
+        private static bool PeutCommenter(List<Ligne> lignes, decimal me, bool admin, bool observateur, int nbRoles) =>
+            admin || (!observateur && (lignes.Any(x => x.Executant == me || x.Attribueur == me) || (lignes.Count == 0 && nbRoles > 0)));
+        //04/12/2026 jijo fin
 
         /// <summary>L'appelant peut-il declencher cette transition sur cette ligne (ou sur une requete sans ligne pour le debut) ?</summary>
         private static bool Permise(clsCircuitTransition t, Ligne? l, decimal me, HashSet<string> roles, bool admin)
@@ -707,7 +772,9 @@ namespace MgRequeteClients.API.Service
                     var clot = new List<clsCircuitTache>();
                     if (rep.PEUT_UTILISER)
                     {
-                        var parReq = LireLignes(d, null, true).GroupBy(l => l.Requete).ToDictionary(g => g.Key, g => g.ToList());
+                        List<Ligne> toutesLignes = LireLignes(d, null, true); //04/12/2026 jijo (DEV-08 : lignes aussi utiles au journal)
+                        var parReq = toutesLignes.GroupBy(l => l.Requete).ToDictionary(g => g.Key, g => g.ToList());
+                        var journauxClot = LireJournal(d, def, comptes, toutesLignes); //04/12/2026 jijo : DEV-08
                         DataSet rc = Req(d,
                             "SELECT TOP 300 R.RQ_CODEREQUETE, R.RQ_DATESAISIEREQUETE, R.RQ_DATECLOTUREREQUETE, ISNULL(R.RS_CODESTATUTRECEVABILITE, '') AS RS, ISNULL(R.RQ_OBSERVATIONCLOTUREDEFINITIVE, '') AS CLOT, ISNULL(T.TR_LIBELLETYEREQUETE, '') AS TYPE_REQ, " +
                             "ISNULL(CAST(DECRYPTBYPASSPHRASE(@K, R.RQ_DESCRIPTIONREQUETE) AS varchar(1000)), CAST(R.RQ_DESCRIPTIONREQUETE AS varchar(1000))) AS DESCR, " +
@@ -724,6 +791,7 @@ namespace MgRequeteClients.API.Service
                             {
                                 RQ_CODEREQUETE = code.ToString(CultureInfo.InvariantCulture), CLIENT = Texte(r, "CLIENT").Trim(), TYPE_REQUETE = Texte(r, "TYPE_REQ").Trim(),
                                 DATE_REQUETE = Date(Dt(r, "RQ_DATESAISIEREQUETE")), DESCRIPTION_REQUETE = description.Length > 400 ? description.Substring(0, 400) + "…" : description,
+                                JOURNAL = JournalDe(journauxClot, code), //04/12/2026 jijo : DEV-08
                                 AVIS = LibelleAvis(Texte(r, "RS").Trim()), ETAPE = "Requête clôturée", STATUT = "CLOTUREE", A_AGIR = "N", DATE_FIN = Date(Dt(r, "RQ_DATECLOTUREREQUETE")),
                                 DESCRIPTION = Texte(r, "CLOT").Trim(), OBSERVATION = ls.OrderByDescending(x => x.Index).Select(x => x.Observation).FirstOrDefault(x => x.Length > 0) ?? "",
                                 HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
@@ -739,6 +807,11 @@ namespace MgRequeteClients.API.Service
 
                 List<Ligne> lignes = LireLignes(d, null);
                 var parRequete = lignes.GroupBy(l => l.Requete).ToDictionary(g => g.Key, g => g.ToList());
+                var journaux = LireJournal(d, def, comptes, lignes); //04/12/2026 jijo : DEV-08
+                bool observateurSeul = EstObservateur(def, mes) && !admin; //04/12/2026 jijo : DEV-08
+                rep.DESTINATAIRES = comptes.Values.Where(c => c.Actif && c.Code != me && (c.Admin || (rolesComptes.TryGetValue(c.Code, out HashSet<string>? rc2) && rc2.Count > 0)))
+                    .OrderBy(c => c.Nom).Select(c => new clsCircuitCompte { CU_CODECOMPTEUTULISATEUR = c.Code.ToString(CultureInfo.InvariantCulture), CU_NOMUTILISATEUR = c.Nom, AG_CODEAGENCE = c.Agence,
+                        ROLES = rolesComptes.TryGetValue(c.Code, out HashSet<string>? rc3) ? rc3.ToList() : new List<string>() }).ToList(); //04/12/2026 jijo : DEV-08
 
                 DataSet req = Req(d,
                     "SELECT TOP 500 R.RQ_CODEREQUETE, R.RQ_DATESAISIEREQUETE, ISNULL(R.RS_CODESTATUTRECEVABILITE, '') AS RS, ISNULL(T.TR_LIBELLETYEREQUETE, '') AS TYPE_REQ, " + //04/12/2026 jijo (RS)
@@ -757,6 +830,7 @@ namespace MgRequeteClients.API.Service
                     var baseTache = new Func<clsCircuitTache>(() => new clsCircuitTache
                     {
                         AVIS = LibelleAvis(rs), //04/12/2026 jijo
+                        JOURNAL = JournalDe(journaux, code), PEUT_COMMENTER = PeutCommenter(ls, me, admin, observateurSeul, mes.Count) ? "O" : "N", //04/12/2026 jijo : DEV-08
                         RQ_CODEREQUETE = code.ToString(CultureInfo.InvariantCulture), CLIENT = Texte(r, "CLIENT").Trim(), TYPE_REQUETE = Texte(r, "TYPE_REQ").Trim(),
                         DATE_REQUETE = Date(Dt(r, "RQ_DATESAISIEREQUETE")), DESCRIPTION_REQUETE = description.Length > 400 ? description.Substring(0, 400) + "…" : description,
                         HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
@@ -822,6 +896,7 @@ namespace MgRequeteClients.API.Service
                     {
                         RQ_CODEREQUETE = code.ToString(CultureInfo.InvariantCulture), CLIENT = Texte(r, "CLIENT").Trim(), TYPE_REQUETE = Texte(r, "TYPE_REQ").Trim(),
                         DATE_REQUETE = Date(Dt(r, "RQ_DATESAISIEREQUETE")), DESCRIPTION_REQUETE = description.Length > 400 ? description.Substring(0, 400) + "…" : description,
+                        JOURNAL = JournalDe(journaux, code), //04/12/2026 jijo : DEV-08
                         AVIS = LibelleAvis(Texte(r, "RS").Trim()), ETAPE = "Résultat à prendre en compte", STATUT = "RESULTAT", A_AGIR = "O", DATE_FIN = Date(Dt(r, "RQ_DATECLOTUREREQUETE")),
                         DESCRIPTION = Texte(r, "CLOT").Trim(), OBSERVATION = ls.OrderByDescending(x => x.Index).Select(x => x.Observation).FirstOrDefault(x => x.Length > 0) ?? "",
                         HISTORIQUE = ls.Select(x => VersLigne(x, def, comptes)).ToList()
@@ -904,6 +979,7 @@ namespace MgRequeteClients.API.Service
             try
             {
                 d.pvgDemarrerTransaction();
+                AssurerTables(d); //04/12/2026 jijo : DEV-08 (le journal doit exister)
                 if (!EstActif(d) || !decimal.TryParse((codeRequete ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out decimal cr)) { d.pvgTerminerTransaction(false); return; }
                 DataSet rq = Req(d, "SELECT ISNULL(RS_CODESTATUTRECEVABILITE, '') FROM dbo.REQREQUETE WHERE RQ_CODEREQUETE = @R", ("@R", cr));
                 if (rq.Tables[0].Rows.Count == 0 || Convert.ToString(rq.Tables[0].Rows[0][0])!.Trim() != "02") { d.pvgTerminerTransaction(false); return; }
@@ -918,6 +994,7 @@ namespace MgRequeteClients.API.Service
                     "UPDATE dbo.REQREQUETEETAPE SET AT_STATUT = 'REJETEE', AT_DATECLOTUREETAPE = @D, AT_OBSERVATION = ENCRYPTBYPASSPHRASE(@K, CAST(@O AS varchar(1000))) WHERE AT_INDEXETAPE = @I; SELECT 1",
                     ("@D", DateTime.Today), ("@K", d.vogCleCryptage), ("@O", texte), ("@I", l.Index));
                 Dictionary<decimal, Compte> comptes = LireComptes(d);
+                Journaliser(d, cr, l.Index, "N", "Avis : non recevable", me, l.Attribueur, texte); //04/12/2026 jijo : DEV-08
                 if (l.Attribueur.HasValue && comptes.TryGetValue(l.Attribueur.Value, out Compte? charge))
                 {
                     try
@@ -935,6 +1012,72 @@ namespace MgRequeteClients.API.Service
             {
                 try { d.pvgTerminerTransaction(true); } catch { }
                 Log.Error("Circuit : traitement de la non-recevabilite en echec : ", ex);
+            }
+        }
+        //04/12/2026 jijo fin
+
+        //04/12/2026 jijo debut : DEV-08 - commentaire libre sur une requete en cours (sans changer d'etape), trace dans le journal, e-mail au destinataire eventuel
+        public clsCircuit Commenter(string appelant, clsCircuit dem)
+        {
+            var rep = new clsCircuit();
+            clsDonnee d = NouvelleConnexion();
+            var emails = new List<EmailPret>();
+            try
+            {
+                d.pvgDemarrerTransaction();
+                AssurerTables(d);
+                if (!EstActif(d)) return Refus(d, rep, "Le circuit de traitement n'est pas activé.");
+                Dictionary<decimal, Compte> comptes = LireComptes(d);
+                if (!decimal.TryParse(appelant, NumberStyles.None, CultureInfo.InvariantCulture, out decimal me) || !comptes.TryGetValue(me, out Compte? moi) || !moi.Actif)
+                    return Refus(d, rep, "Accès refusé.", "GNE0286");
+                Definition def = LireDefinition(d);
+                Dictionary<decimal, HashSet<string>> rolesComptes = LireRolesParCompte(d);
+                HashSet<string> mes = rolesComptes.TryGetValue(me, out HashSet<string>? s) ? s : new HashSet<string>();
+                if (!decimal.TryParse(dem.RQ_CODEREQUETE, NumberStyles.None, CultureInfo.InvariantCulture, out decimal codeRequete)) return Refus(d, rep, "Requête inconnue.");
+                DataSet rq = Req(d, "SELECT RQ_DATECLOTUREREQUETE FROM dbo.REQREQUETE WHERE RQ_CODEREQUETE = @R", ("@R", codeRequete));
+                if (rq.Tables[0].Rows.Count == 0) return Refus(d, rep, "Requête inconnue.");
+                if (Dt(rq.Tables[0].Rows[0], "RQ_DATECLOTUREREQUETE") > VIDE) return Refus(d, rep, "Cette requête est clôturée : on ne peut plus la commenter.");
+                string texte = (dem.COMMENTAIRE ?? "").Trim();
+                if (texte.Length == 0) return Refus(d, rep, "Saisissez un commentaire.");
+                if (texte.Length > 900) return Refus(d, rep, "Le commentaire ne peut pas dépasser 900 caractères.");
+                List<Ligne> lignes = LireLignes(d, codeRequete.ToString(CultureInfo.InvariantCulture), true);
+                if (!PeutCommenter(lignes, me, moi.Admin, EstObservateur(def, mes), mes.Count)) return Refus(d, rep, "Vous ne pouvez pas commenter cette requête.", "GNE0286");
+
+                decimal? idx = null;
+                if (decimal.TryParse(dem.AT_INDEXETAPE, NumberStyles.None, CultureInfo.InvariantCulture, out decimal demandee) && lignes.Any(x => x.Index == demandee)) idx = demandee;
+                else idx = lignes.Where(x => x.Ouverte).OrderByDescending(x => x.Index).Select(x => (decimal?)x.Index).FirstOrDefault() ?? lignes.OrderByDescending(x => x.Index).Select(x => (decimal?)x.Index).FirstOrDefault();
+
+                decimal? destinataire = null;
+                if (!string.IsNullOrWhiteSpace(dem.CU_DESTINATAIRE))
+                {
+                    if (!decimal.TryParse(dem.CU_DESTINATAIRE.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out decimal choisi) || !comptes.TryGetValue(choisi, out Compte? cd) || !cd.Actif
+                        || !(cd.Admin || (rolesComptes.TryGetValue(choisi, out HashSet<string>? rd) && rd.Count > 0)))
+                        return Refus(d, rep, "Le destinataire choisi n'est pas un acteur du circuit.");
+                    destinataire = choisi;
+                }
+
+                Journaliser(d, codeRequete, idx, "C", "Commentaire", me, destinataire, texte);
+                if (destinataire.HasValue && destinataire.Value != me)
+                {
+                    try
+                    {
+                        EmailPret? e = new NotificationsEmailService(_configuration).PreparerEmailCommentaire(d, codeRequete.ToString(CultureInfo.InvariantCulture), idx?.ToString(CultureInfo.InvariantCulture), comptes[destinataire.Value].Email, moi.Nom + " : " + texte);
+                        if (e != null) emails.Add(e);
+                    }
+                    catch (Exception ex) { Log.Error("Circuit : e-mail du commentaire non prepare : ", ex); }
+                }
+                Log.Info("Circuit : compte " + appelant + " - commentaire sur la requete " + codeRequete + ".");
+                d.pvgTerminerTransaction(false);
+                try { new NotificationsEmailService(_configuration).Expedier(emails); } catch (Exception ex) { Log.Error("Circuit : envoi des e-mails en echec : ", ex); }
+                rep.clsResultat = Resultat(true, "Commentaire enregistré.");
+                return rep;
+            }
+            catch (Exception ex)
+            {
+                try { d.pvgTerminerTransaction(true); } catch { }
+                Log.Error("Circuit : commentaire en echec : ", ex);
+                rep.clsResultat = Resultat(false, "Une erreur est survenue. Veuillez réessayer plus tard.");
+                return rep;
             }
         }
         //04/12/2026 jijo fin
@@ -964,6 +1107,7 @@ namespace MgRequeteClients.API.Service
                 {
                     DataSet lu = Req(d, "UPDATE dbo.REQCIRCUITRESULTAT SET RR_LU = 'O', RR_DATELECTURE = GETDATE() WHERE RQ_CODEREQUETE = @R AND CU_CODECOMPTEUTULISATEUR = @C AND RR_LU = 'N'; SELECT @@ROWCOUNT", ("@R", codeRequete), ("@C", me));
                     if (Convert.ToInt32(lu.Tables[0].Rows[0][0]) == 0) return Refus(d, rep, "Aucun résultat à prendre en compte pour cette requête.");
+                    Journaliser(d, codeRequete, null, "L", "Résultat pris en compte", me, null, null); //04/12/2026 jijo : DEV-08
                     d.pvgTerminerTransaction(false);
                     rep.clsResultat = Resultat(true, "Résultat pris en compte.");
                     return rep;
@@ -1109,6 +1253,11 @@ namespace MgRequeteClients.API.Service
                     catch (Exception ex) { Log.Error("Circuit : e-mail a l'attribuant non prepare : ", ex); }
                 }
 
+                //04/12/2026 jijo debut : DEV-08 - trace de l'action (auteur, date, destinataire, commentaire)
+                decimal? indexJournal = l != null ? l.Index : (indexNouvelle != null ? decimal.Parse(indexNouvelle, CultureInfo.InvariantCulture) : (decimal?)null);
+                decimal? destJournal = destinataire ?? (t.CT_CIBLE == null && t.CT_CLOTURE != "O" ? l?.Attribueur : null);
+                Journaliser(d, codeRequete, indexJournal, t.CT_CLOTURE == "O" ? "K" : t.CT_ACTION, t.CT_LIBELLE, me, destJournal, commentaire);
+                //04/12/2026 jijo fin
                 Log.Info("Circuit : compte " + appelant + " - « " + t.CT_LIBELLE + " » sur la requete " + codeRequete + (indexNouvelle != null ? " (nouvelle ligne " + indexNouvelle + ")" : "") + ".");
                 d.pvgTerminerTransaction(false);
                 try { notifications.Expedier(emails); } catch (Exception ex) { Log.Error("Circuit : envoi des e-mails en echec : ", ex); }
