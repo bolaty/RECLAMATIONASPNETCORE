@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Version de l'API RECLAMATION (SemVer MAJEUR.MINEUR.CORRECTIF) : SEUL endroit a modifier a chaque livraison.
+    Tous les projets de la solution en heritent. Lue au demarrage (journal) et par l'endpoint pvgVersion, puis affichee dans le logiciel.
+    Regle : correctif = dernier chiffre ; nouvelle fonction compatible = chiffre du milieu ; livraison imposant une action (script SQL obligatoire...) = premier chiffre.
+    Voir CHANGELOG.md.
+  -->
+  <PropertyGroup>
+    <Version>3.0.0</Version>
+    <!-- sans le suffixe « +<commit> » ajoute par le SDK : le numero affiche reste exactement celui ci-dessus -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

@@ -101,7 +101,8 @@ namespace MgRequeteClients.API.Service
         private static readonly HashSet<string> Publiques = new(StringComparer.OrdinalIgnoreCase)
         {
             "pvgLogin", "pvgPasswordRequest", "pvgForgotPassword", "pvgVerifierLienMotDePasse", "pvgReinitialiserMotDePasse",
-            "pvgNomDeLaStructure", "pvgEnvoiEmail", "pvgUpdateFirstconnexion", "pvgDeconnexion"
+            "pvgNomDeLaStructure", "pvgEnvoiEmail", "pvgUpdateFirstconnexion", "pvgDeconnexion",
+            "pvgVersion" //04/12/2026 jijo : numero de version de l'API, affiche sur la page de connexion
         };
 
         private readonly RequestDelegate _next;

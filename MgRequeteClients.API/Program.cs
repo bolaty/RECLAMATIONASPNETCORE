@@ -17,6 +17,7 @@ var builder = WebApplication.CreateBuilder(args); //pour docker
 
 // DEV-10 : activation du journal log4net (Logs/mg-requeteclients.log). Avant, log4net n'etait pas configure : rien n'etait ecrit.
 log4net.Config.XmlConfigurator.Configure(log4net.LogManager.GetRepository(System.Reflection.Assembly.GetEntryAssembly()!), new FileInfo(Path.Combine(AppContext.BaseDirectory, "log4net.config")));
+log4net.LogManager.GetLogger("Demarrage").Info("API RECLAMATION version " + MgRequeteClients.API.Controller.VersionApplication.Numero + " (compilee le " + MgRequeteClients.API.Controller.VersionApplication.DateCompilation + ")."); //04/12/2026 jijo : version dans le journal au demarrage
 
 // 1. Charger la configuration
 var configuration = builder.Configuration;
